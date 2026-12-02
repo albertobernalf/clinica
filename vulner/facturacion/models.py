@@ -67,6 +67,7 @@ class Empresas (models.Model):
     identificadorDian = models.CharField(max_length=80, blank=True,null= True, editable=True,)
     contacto = models.CharField(max_length=150, blank=True,null= True, editable=True,)
     correo = models.EmailField( blank=True,null= True, editable=True)
+    instalacion = models.CharField(max_length=1,choices=FLAG_CHOICES,  default='N', editable=False)    
     fechaRegistro = models.DateTimeField(default=now, blank=True,null= True, editable=True, )
     estadoReg = models.CharField(max_length=1,choices=ESTADOREG_CHOICES,  default='A', editable=False)
 

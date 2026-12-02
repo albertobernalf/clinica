@@ -30,7 +30,7 @@ class Triage(models.Model):
     regimen        = models.ForeignKey('clinico.Regimenes', blank=True,null= True, editable=True, on_delete=models.PROTECT)
 
     enfermedaActual= models.ForeignKey('clinico.Enfermedades', blank=True,null= True, editable=True, on_delete=models.PROTECT)
-    motivo         = models.CharField(max_length=1000,  blank=True, null=True, editable=True,)
+    motivo         = models.CharField(max_length=5000,  blank=True, null=True, editable=True,)
     examenFisico   = models.CharField(max_length=5000,  blank=True, null=True, editable=True,)
     frecCardiaca   = models.CharField(max_length=10,  blank=True, null=True,)
     frecRespiratoria = models.CharField(max_length=10,  blank=True, null=True,)

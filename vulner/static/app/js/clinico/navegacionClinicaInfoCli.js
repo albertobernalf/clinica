@@ -78,7 +78,13 @@ autoWidth: false,
             paging:false,
             info: false,
             columnDefs: [
-		  { width: '15%',  targets: [2,3] },
+              { className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
+//		  { width: '15%',  targets: [2,3] },
+      		
+              		{
+            "targets": [0,1,2,3,4,5,6,7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 		{     "render": function ( data, type, row ) {
                         var btn = '';
                          // btn = btn + " <button   class='btn btn-primary editPostLiquidacionDetalle' data-pk='" + row.pk + "'>" + "</button>";
@@ -1167,7 +1173,13 @@ autoWidth: false,
             paging:false,
             info: false,
             columnDefs: [
-		  { width: '15%',  targets: [2,3] },
+              		    { className: 'centered', targets: [0, 1, 2, 3] },
+              {
+            "targets": [0,1,2,3], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
+//		  { width: '15%',  targets: [2,3] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';
                          // btn = btn + " <button   class='btn btn-primary editPostLiquidacionDetalle' data-pk='" + row.pk + "'>" + "</button>";
@@ -1364,6 +1376,12 @@ autoWidth: false,
             paging:false,
             info: false,            
             columnDefs: [
+		    { className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
+              {
+            "targets": [0,1,2,3,4,5,6,7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
 		  { width: '15%',  targets: [2,3] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';

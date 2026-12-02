@@ -346,7 +346,7 @@ function arrancaTarifarios(valorTabla,valorData)
 		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';
- 			 btn = btn + " <input type='radio' name='miDescripcionProcedimiento' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' class='miDescripcionProcedimiento form-check-input ' data-pk='"  + row.pk + "'>" + "</input>";
+ 			 btn = btn + " <input type='radio' name='miDescripcionProcedimiento' style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;' class='miDescripcionProcedimiento form-check-input ' data-pk='"  + row.pk + "'>" + "</input>";
           		   btn = btn + " <button class='miAplicarProcedimientos btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-regular fa-thumbs-up"></i>' + "</button>";
 
                        return btn;
@@ -645,8 +645,8 @@ window.addEventListener('load', async () => {
 
 	alert("Ingrese Modal Editar Procedimiento" + post_id);
 
-
         var username_id = document.getElementById("username_id").value;
+		alert("voy ajax");
 
             $.ajax({
 
@@ -728,7 +728,20 @@ $('#tablaTarifariosDescripcionProcedimientos tbody').on('click', '.miAplicarProc
 
 
             $('#modelHeadingAplicarTarifario').html("Aplicar Tarifarios");
-            $('#crearModelAplicarTarifario').modal('show');
+			alert("voy a mostrar la ventana");
+
+			// Obtener el elemento del modal por su ID
+			const miModalElemento = document.getElementById('crearModelAplicarTarifario');
+
+			// Crear la instancia de Bootstrap
+			const miModal = new bootstrap.Modal(miModalElemento);
+
+			// Abrir la ventana modal
+				miModal.show();
+
+
+            // $('#crearModelAplicarTarifario').modal('show');
+			alert("listo ventana mostrada");
 
   });
 
@@ -926,7 +939,7 @@ function ModalDescripcionProcedimiento()
 
 	    $('#post_id').val('');
             $('#postFormDescripcionProcedimientos').trigger("reset");
-            $('#modelHeadingDescripcionProcedimientos').html("Descripcion Procedimientos");
+            $('#modelHeadingDescripcionProcedimientos').html("Descripcion Grupo de Procedimientos");
             $('#crearModelDescripcionProcedimientos').modal('show');
 
 }
@@ -985,10 +998,13 @@ function ModalCrearTarifarioProcedimientos()
 
 	alert("Ingrese Modal Descripcion Procedimiento");
 
-	    $('#post_id').val('');
+		    $('#post_id').val('');
             $('#postFormCrearTarifarioProcedimientos').trigger("reset");
-            $('#modelHeadingCrearTarifarioProcedimientos').html("Crear Tarifario sabana Procedimientos");
-            $('#crearModelCrearTarifarioProcedimientos').modal('show');
+            $('#modelHeadingCrearTarifarioProcedimientos').html("Crear Tarifario Grupo de Procedimientos");
+			alert("voy a abrur");
+			const newLocal = '#crearTarifarioProcedimientos';
+            $(newLocal).modal('show');
+			console.log("ya abri la modal de grupo de procedimientos");
 
 }
 

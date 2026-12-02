@@ -21,7 +21,9 @@ from datetime import datetime
 from clinico.models import Historia, HistoriaExamenes, Examenes, TiposExamen, EspecialidadesMedicos, Medicos, Especialidades, TiposFolio, CausasExterna, EstadoExamenes, HistorialAntecedentes, HistorialDiagnosticos, HistorialInterconsultas, EstadosInterconsulta, HistorialIncapacidades,  HistoriaSignosVitales, HistoriaRevisionSistemas, HistoriaMedicamentos
 from sitios.models import Dependencias
 from planta.models import Planta
-from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro
+from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Empresas
+from basicas.models import Parametros
+
 #from contratacion.models import Procedimientos
 from usuarios.models import Usuarios, TiposDocumento
 from cartera.models  import Pagos
@@ -691,7 +693,27 @@ class PDFOrdenRadiologia(FPDF):
 
     def header(self):
         # Logo
-        self.image('C:/EntornosPython/pos7Particionado/vulner/static/img/MedicalFinal.jpg', 180 ,20, 10 , 10)
+
+        try:
+            with transaction.atomic():
+                instalacion = Empresas.objects.get(instalacion='S')               
+                print(" Empresa instalacion = ", instalacion.nombre)
+                print(" Empresa instalacion = ", instalacion.id)
+                logoClinica = Parametros.objects.get(nombre='logoClinica')               
+                print(" Logo clinica = ", logoClinica.parametro1)
+                firmas = Parametros.objects.get(nombre='Firmas')                             
+                print(" firmas = ", firmas.parametro1)
+
+        except Exception as e:
+            # Aquí ya se hizo rollback automáticamente
+            print("Se hizo rollback INGRESO por:", e)
+
+        finally:
+            print("Finally")        
+
+        #self.image('C:/EntornosPython/pos7Particionado/vulner/static/img/MedicalFinal.jpg', 180 ,20, 10 , 10)
+
+        self.image(logoClinica.parametro1, 180 ,15, 15, 15)
         # Arial bold 15
         self.set_font('Helvetica', 'B', 7)
 
@@ -732,8 +754,9 @@ class PDFOrdenRadiologia(FPDF):
                 self.documentoId) + "'" + ' AND tri.consec = ' + "'" + str(
                 self.consec) + "'"
 
-        curt.execute(comando)
         print(comando)
+        curt.execute(comando)
+
 
         historia = []
 
@@ -753,7 +776,7 @@ class PDFOrdenRadiologia(FPDF):
         self.set_font('Helvetica', 'B', 8)
         self.rect(10.0, 15.0, 195.0, 275.0)  # Coordenadas x, y, ancho, alto
         self.ln(3)
-        self.cell(195, 1, 'CLINICA MEDICAL', 0, 0, 'C')
+        self.cell(195, 1, instalacion.nombre, 0, 0, 'C')
         self.ln(3)
         self.cell(195, 1, 'RADIOLOGIA', 0, 0, 'C')
         self.ln(2)
@@ -765,14 +788,14 @@ class PDFOrdenRadiologia(FPDF):
         self.cell(25, 10, 'PACIENTE: ', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
 
-        self.cell(25, 10, historia[0]['tipnombre'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['tipnombre'], 0, 0, 'L')
         self.cell(25, 10, historia[0]['documentoPaciente'], 0, 0, 'L')
         self.cell(25, 10, historia[0]['nombre'], 0, 0, 'L')
         self.ln(3)
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'EDAD:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(50, 10, historia[0]['edad'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['edad'], 0, 0, 'L')
         self.set_font('Helvetica', 'B', 8)
         self.cell(20, 10, 'GENERO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
@@ -787,12 +810,12 @@ class PDFOrdenRadiologia(FPDF):
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'CONVENIO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(25, 10, str(historia[0]['convenio']), 0, 0, 'L')
+        self.cell(30, 10, str(historia[0]['convenio']), 0, 0, 'L')
         self.ln(3)
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'SERVICIO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(25, 10, historia[0]['servicio'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['servicio'], 0, 0, 'L')
 
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'FECHA:', 0, 0, 'L')
@@ -810,10 +833,24 @@ class PDFOrdenRadiologia(FPDF):
         self.cell(180, 5, 'MEDICO ORDENA', 0, 0, 'C')
         self.ln(4)
 
+        try:
+            with transaction.atomic():
+                firmas = Parametros.objects.get(nombre='Firmas')                             
+                print(" firmas = ", firmas.parametro1)
+
+        except Exception as e:
+            # Aquí ya se hizo rollback automáticamente
+            print("Se hizo rollback INGRESO por:", e)
+
+        finally:
+            print("Finally")        
+
+
+
         miConexionii = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                        password="123456")
         curii = miConexionii.cursor()
-        comando = 'SELECT  medicos."registroMedico", planta.nombre plantaNombre, planta."tipoDoc_id", planta.documento FROM clinico_historiaexamenes exa INNER JOIN clinico_historia historia ON (historia.id=exa.historia_id) INNER JOIN planta_planta planta ON (planta.id = historia."usuarioRegistro_id")	INNER JOIN clinico_medicos medicos ON (medicos.planta_id = historia."usuarioRegistro_id") WHERE exa.historia_id = ' + "'" + str(self.historiaId) + "'" + ' group by "registroMedico", plantaNombre, planta."tipoDoc_id", documento'
+        comando = 'SELECT  medicos."registroMedico", planta.nombre plantaNombre, tip.abreviatura, planta.documento FROM clinico_historiaexamenes exa INNER JOIN clinico_historia historia ON (historia.id=exa.historia_id) INNER JOIN planta_planta planta ON (planta.id = historia."usuarioRegistro_id")	INNER JOIN clinico_medicos medicos ON (medicos.planta_id = historia."usuarioRegistro_id") INNER JOIN usuarios_tiposdocumento tip ON (tip.id=planta."tipoDoc_id" ) WHERE exa.historia_id = ' + "'" + str(self.historiaId) + "'" + ' group by "registroMedico", plantaNombre, tip.abreviatura, documento'
 
         curii.execute(comando)
 
@@ -821,17 +858,17 @@ class PDFOrdenRadiologia(FPDF):
 
         registro = []
 
-        for registroMedico, plantaNombre, tipoDoc_id, documento in curii.fetchall():
+        for registroMedico, plantaNombre, abreviatura, documento in curii.fetchall():
             registro.append(
-                {'registroMedico': registroMedico, 'plantaNombre': plantaNombre, 'tipoDoc_id': tipoDoc_id, 'documento': documento})
+                {'registroMedico': registroMedico, 'plantaNombre': plantaNombre, 'abreviatura': abreviatura, 'documento': documento})
         miConexionii.close()
 
         self.set_line_width(0.4)
         #self.rect(10, 265.0, 195.0, 15.0)  # Coordenadas x, y, ancho, alto
 
         print('registro =', registro)
-        self.cell(15, 7, 'Firmado Por:', 0, 0, 'L')
-        self.cell(25, 7, '' + str(registro[0]['tipoDoc_id']), 0, 0, 'L')
+        self.cell(25, 7, 'Firmado Por:', 0, 0, 'L')
+        self.cell(10, 7, '' + str(registro[0]['abreviatura']), 0, 0, 'L')
         self.cell(25, 7, '' + str(registro[0]['documento']), 0, 0, 'L')
         self.cell(80, 7, '' + str(registro[0]['plantaNombre']), 0, 0, 'L')
         self.cell(50, 7, 'Registro Medico:' + str(registro[0]['registroMedico']), 0, 0, 'L')
@@ -839,6 +876,21 @@ class PDFOrdenRadiologia(FPDF):
         self.ln(2)
         self.cell(100, 9, 'Firmado Electronicamente', 0, 0, 'L')
         self.set_font('Helvetica', 'I', 8)
+
+        print ("voy a revizar la firma")
+
+        rutaFirma = firmas.parametro1 + documento + '.png'
+
+        print ("rutaFirma = ", rutaFirma)
+
+        self.ln(2)
+
+        self.image(rutaFirma, 50, 280, 10, 5)
+
+
+
+
+
         # Page number
         #self.cell(0, 10, 'Page ' + str(self.page_no()) + '/{nb}', 0, 0, 'C')
 
@@ -2892,10 +2944,16 @@ def ImprimirOrdenRadiologia(ingresoId2, historiaId, convenioId, tipoAdmision):
 
     for l in range(0, len(radiologia)):
         pdf.cell(20, 10, 'Cups ' + str(radiologia[0 + l]['codigoCups']), 0, 0, 'L')
-        pdf.cell(140, 10, 'Nombre: ' + str(radiologia[0 + l]['nombre']), 0, 0, 'L')
+        pdf.cell(20, 10, 'Nombre: ' , 0, 0, 'L')
+        examen=str(radiologia[0 + l]['nombre'])
+        
+        pdf.multi_cell(w=0, h=1, txt=examen, border=0, align='J', fill=False)
+
+        #pdf.cell(140, 10, 'Nombre: ' + str(radiologia[0 + l]['nombre']), 0, 0, 'L')
+
         pdf.cell(25, 10, 'Cantidad: ' + str(radiologia[0 + l]['cantidad']), 0, 0, 'L')
         observaciones=str(radiologia[0 + l]['observaciones'])
-        pdf.multi_cell(w=0, h=3, txt=observaciones, border=0, align='J', fill=False)
+        pdf.multi_cell(w=0, h=1, txt=observaciones, border=0, align='J', fill=False)
 
         #pdf.cell(25, 1, 'Observacion: ' + str(radiologia[0 + l]['observaciones']), 0, 0, 'L')
 

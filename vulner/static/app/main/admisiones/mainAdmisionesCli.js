@@ -101,16 +101,19 @@ function arrancaAdmisiones(valorTabla,valorData)
       return 'my-row-class';
     },
 
- // select: {
-  //          style: 'single' // o 'multi'
-  //      },
-
             columnDefs: [
             { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7,8,9,10,11,12,13] },
 		{   targets: [5,6,7,8,9,10], // índice de la columna que quieres evitar que haga wrap
 
 		    },
+
+             {
+            "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,13], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
+
 		{
                     "targets": 15
                }
@@ -145,7 +148,7 @@ function arrancaAdmisiones(valorTabla,valorData)
 	  "render": function ( data, type, row ) {
                         var btn = '';
 
-              btn = btn + " <input type='radio' id='ingresoId'  name='ingresoId' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' class='miIngresoId form-check-input ' data-pk='"  + row.pk + "'>" + "</input>";
+              btn = btn + " <input type='radio' id='ingresoId'  name='ingresoId' style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;' class='miIngresoId form-check-input ' data-pk='"  + row.pk + "'>" + "</input>";
 
 
                        return btn;
@@ -157,7 +160,7 @@ function arrancaAdmisiones(valorTabla,valorData)
 			"render": function ( data, type, row ) {
                         var btn = '';
 
-	        btn = btn + " <button class='miEditaAdmision btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-regular fa-thumbs-up"></i>' + "</button>";
+	        btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='miEditaAdmision btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-regular fa-thumbs-up"></i>' + "</button>";
 
                        return btn;
 		}
@@ -167,7 +170,7 @@ function arrancaAdmisiones(valorTabla,valorData)
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirHojaAdmision btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='ImprimirHojaAdmision btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}
@@ -176,7 +179,7 @@ function arrancaAdmisiones(valorTabla,valorData)
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirAtencionInicialUrgencias btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='ImprimirAtencionInicialUrgencias btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}
@@ -186,7 +189,9 @@ function arrancaAdmisiones(valorTabla,valorData)
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirManilla btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  // btn = btn + " <button class='ImprimirManilla btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+
+      btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;'  class='ImprimirManilla btn-info' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}

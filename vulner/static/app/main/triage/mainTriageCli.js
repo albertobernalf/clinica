@@ -106,13 +106,15 @@ autoWidth: false,
             paging:false,
             columnDefs: [
 		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+		{
+            "targets": [0,1,2,3,4,5,6,7,8], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
 	    { width: '10%', targets: [2,3] },
-		{     "render": function ( data, type, row ) {
-                        var btn = '';
-        btn = btn + " <button class='miEditaTriage btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-regular fa-thumbs-up"></i>' + "</button>";
- 
-                       return btn;
-                    },
+		{ 
+
+
 
                     "targets": 11
                }
@@ -144,12 +146,19 @@ autoWidth: false,
                  dataSrc: ""
             },
             columns: [
+		{    "render": function ( data, type, row ) {
+                        var btn = '';
+        btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;'  class='miEditaTriage btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-regular fa-thumbs-up"></i>' + "</button>";
+ 
+                       return btn;
+                    }},
 
 		{
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirTriage btn-primary ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	//  btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;'  class='ImprimirTriage btn-info ' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	    btn = btn + " <button class='ImprimirTriage btn-info ' data-pk='" + row.pk + "'>" + '<img src="{% static "app/img/varios/icons8-impresora-50.png" %}" title="Imprimir Triage" width="10" height="10"></img>' + "</button>";
 
                        return btn;
 		}
@@ -167,7 +176,9 @@ autoWidth: false,
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-             btn = btn + " <input type='radio'  name='triageId' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' class='miTriage form-check-input ' data-pk='"  + row.pk + "'>" + "</input>";
+            // btn = btn + " <input type='radio'  name='triageId' style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='miTriage form-check-input ' data-pk='"  + row.pk + "'>" + "</input>";
+
+			 btn = btn + " <input type='button'  name='triageId' style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='miTriage ' data-pk='"  + row.pk + "'>"   + '<i class=""fa-duotone fa-regular fa-thumbs-up""></i>' +   "</input>";
 
                        return btn;
 		}

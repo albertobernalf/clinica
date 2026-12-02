@@ -1487,8 +1487,6 @@ def escogeAcceso(request, Sede, Username, Profesional, Documento, NombreSede, es
 
         ## FIN CONTEXTO solo Admisiones
 
-
-
         return render(request, "admisiones/panelAdmisionesCli.html", context)
 
     if (escogeModulo == 'HISTORIA CLINICA'):
@@ -2681,7 +2679,7 @@ def escogeAcceso(request, Sede, Username, Profesional, Documento, NombreSede, es
 
 
 
-        return render(request, "cirugia/panelCirugiaF.html", context)
+        return render(request, "cirugia/panelCirugiaFCli.html", context)
 
 
     if (escogeModulo == 'CONTRATACION'):

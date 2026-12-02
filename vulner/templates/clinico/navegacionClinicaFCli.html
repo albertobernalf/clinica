@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block head %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Custom css -->
 <link rel="stylesheet" type="text/css" href={% static 'app/css/clinico/navegacionClinicaCli.css' %}>
 
@@ -186,7 +187,7 @@
         <!-- INICIO TABLE DE  EL DATATABLE  -->
 
 
-        <table id="tablaInfoEvolucion" class=" display table table-striped table-sm fs-6 nowrap" style="width: 100%" ;>
+        <table id="tablaInfoEvolucion" class=" display table table-striped table-sm fs-6 nowrap" >
             <thead>
                 <tr>
                     <bold>
@@ -1379,7 +1380,7 @@
     <!-- desde aqui resultados ya de Diagnosticos del ingreso -->
 
     <!-- INICIO TABLE DE  EL DATATABLE  -->
-    <table id="tablaInfoDiagnostico" class=" display table table-striped table-sm fs-6 nowrap" style="width: 100%" ;>
+    <table id="tablaInfoDiagnostico" class=" display table table-striped table-sm fs-6 nowrap" >
         <thead>
             <tr>
                 <bold>

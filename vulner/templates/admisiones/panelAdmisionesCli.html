@@ -13,17 +13,15 @@
 
 
 <ul class="tabs">
-    <li><a href="#Ingresos"> <span class="tab-text"> </span> Ingresos Clinicos </a></li>
-    <li><a href="#CrearAdmision"><span class="tab-text"> </span> Crear Admision </a></li>
-    <li><a href="#Convenios">    <span class="tab-text"> </span> Convenios </a></li>
-    <li><a href="#Abonos"> <span  class="tab-text"> </span> Abonos </a></li>
-    <li><a href="#CambioServicio"> <span  class="tab-text"> </span>Actualizar servicio </a></li>
-    <li><a href="#Furips"> <span class="tab-text"> </span> Furips </a></li>
-    <li><a href="#Reversar"> <span  class="tab-text"> </span>Reversar Salida Clinica </a></li>
-    <li><a href="#Autorizaciones"> <span  class="tab-text"> </span> Autorizaciones </a></li>
-    <li><a href="#Responsables"> <span
-            class="tab-text"> </span> Responsables
-    </a></li>
+    <li><a href="#Ingresos"> <span class="tab-text"> </span> INGRESOS </a></li>
+    <li><a href="#CrearAdmision"><span class="tab-text"> </span> CREAR ADM </a></li>
+    <li><a href="#Convenios">    <span class="tab-text"> </span> CONVENIOS </a></li>
+    <li><a href="#Abonos"> <span  class="tab-text"> </span> ABONOS </a></li>
+    <li><a href="#CambioServicio"> <span  class="tab-text"> </span>ACTUALIZAR SERVICIO </a></li>
+    <li><a href="#Furips"> <span class="tab-text"> </span> FURIPS </a></li>
+    <li><a href="#Reversar"> <span  class="tab-text"> </span>REVERSARSALIDA</a></li>
+    <li><a href="#Autorizaciones"> <span  class="tab-text"> </span> AUTORIZACIONES </a></li>
+    <li><a href="#Responsables"> <span  class="tab-text"> </span> RESPONSABLES   </a></li>
 
 </ul>
 
@@ -56,7 +54,6 @@
                                 <input type="hidden" id="subGrupo" name="subGrupo" value="{{SubGrupo}}">
                                 <!--  Estos si de la Aplixcacion bse -->
 
-
                                 <input type="hidden" id="sede" name="sede" value="{{Sede}}">
                                 <input type="hidden" id="documento" name="documento" value="{{Documento}}">
                                 <input type="hidden" id="nombreSede" name="nombreSede" value="{{NombreSede}}">
@@ -77,32 +74,34 @@
                                            <thead>
                                             <tr>    
 					<bold>    
-        			    <th style="width:1px">Accion</th> 
-				      <th style="width:1px">Editar</th>  
-					<th>Admision
-				            <img src="{% static 'img/icons8-impresora-50.png' %}" alt="Imprimir" width="20" height="20">
+        			    <th>Accion</th> 
+				      <th>Editar</th>  
+					<th>Adm
+				            <img src="{% static 'app/img/varios/icons8-impresora-50.png' %}" title="Imprimir Admision" width="15" height="15">
 						</th>
                              
-					<th>Urgencias
-				            <img src="{% static 'img/icons8-impresora-50.png' %}" alt="Imprimir" width="20" height="20">
+					<th>Urg
+				            <img src="{% static 'app/img/varios/icons8-impresora-50.png' %}" title="Imprimir Urgencia" width="15" height="15">
 						</th>
 					<th>Manilla
-				            <img src="{% static 'img/icons8-impresora-50.png' %}" alt="Imprimir" width="20" height="20">
+				            <img src="{% static 'app/img/varios/icons8-impresora-50.png' %}" title="Imprimir Manilla" width="15" height="15">
 						</th>
 				        <th>id</th>
 				        <th>tipoDoc</th>
                                <!-- 	<th>Documento</th>  -->
-	                                <th>Nombre</th>
-        	                        <th>Consec</th>
-        	                        <th>Edad</th>
+	                                <th>Documento</th>
+        	                        <th>Nombre</th>
+        	                        <th>#</th>
         	                    <!--    <th>Empresa</th>  -->
-	                                <th>Ingreso</th>
-                	                <th>Servicio</th>
-                        	        <th>Cama</th>
-        	                        <th>Salida</th>
-                                	<th>DxActual</th>
-	                                <th>Conv</th>
-        	                        <th>numAbonos</th>
+	                                <th>Edad</th>
+                                    <th>Convenio</th>
+                	                <th>Ingreso</th>
+                        	        <th>Servicio</th>
+        	                        <th>Cama</th>
+                                	<th>Salida</th>
+	                                <th>Diagnostico</th>
+        	                        <th>numConvenios</th>
+                                    <th>numPagos</th>
                              
                                       
 					</bold>                                  
@@ -1452,7 +1451,7 @@ function cargarTablaAbonosPaciente()
     </article>
 
 
-     <article id="Habitaciones">
+<article id="Habitaciones">
 
          <!-- INICIO TABLE DE  EL DATATABLE  -->
 
@@ -1991,14 +1990,12 @@ function cargarTablaAbonosPaciente()
     <ul class="tabs">
     
         <li><a href="#Censo"> <span
-                class="tab-text"> </span> Censo Pacientes
-           </a></li>
+                class="tab-text"> </span> CENSO   </a></li>
 
         <li><a href="#Habitaciones"> <span
-                class="tab-text"> </span> Historico Habitaciones
-           </a></li>
+                class="tab-text"> </span> HABITACIONES  </a></li>
 	 <li><a href="#Acompañantes"> <span
-                class="tab-text"> </span> Acompañantes </a></li>
+                class="tab-text"> </span> ACOMPAÑANTES </a></li>
 
     </ul>
 

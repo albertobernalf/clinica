@@ -75,7 +75,13 @@ autoWidth: false,
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+        		{
+            "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
+
 	    { width: '10%', targets: [2,3] },
 	  
 		{     
@@ -122,7 +128,9 @@ autoWidth: false,
 	{"render": function ( data, type, row ) {
                         var btn = '';
 
-		 btn = btn + " <button class='ImprimirHc btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-solid fa-print"></i>' + "</button>";
+		// btn = btn + " <button class='ImprimirHc btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-solid fa-print"></i>' + "</button>";
+
+        btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='ImprimirHc btn-primary ' data-pk='" + row.pk + "'>" + '<i class="fa-duotone fa-solid fa-print"></i>' + "</button>";         
                        return btn;
                     },
 
@@ -198,7 +206,14 @@ autoWidth: false,
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7,8,9] },
+
+                		{
+            "targets": [0,1,2,3,4,5,6,7,8,9], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
+
 	    { width: '10%', targets: [2,3] },
 	    { width: '10%', targets: [9] },
 		{    

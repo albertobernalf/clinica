@@ -44,7 +44,7 @@ body {
 
 #contenido
 {
-  height: 570px;
+  height: 500px;
     border-radius: 10px;
   margin: 10px;
   background-color: #f9fafa;
@@ -180,6 +180,18 @@ textarea
     max-height:60px;
     font-family:sans-serif;
 }
+
+.btn-xs {
+
+  --bs-btn-padding-y : 0.09rem;
+  --bs-btn-padding-x : 0.5rem;
+    padding: 8px 8px 8px 8px;
+  --bs-btn-font-size : 0.90rem;
+  --bs-btn-border-radius : 0.25rem;
+  margin:5px;
+
+}
+
 
 
 /********************* DESDE AQUI LABORATORIOcss de VENTANAS MODA */

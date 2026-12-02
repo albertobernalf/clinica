@@ -8,10 +8,10 @@ from facturacion.models import Suministros, TiposEmpresa ,Empresas,  Conceptos, 
 @admin.register(Empresas)
 class empresasAdmin(admin.ModelAdmin):
 
-   list_display = ("id", "tipoDoc", "tipoEmpresa","documento","nombre","codigoEapb","direccion","telefono")
-   search_fields = ("id", "tipoDoc__nombre", "tipoEmpresa__nombre", "documento","nombre","codigoEapb","direccion","telefono")
+   list_display = ("id", "tipoDoc", "tipoEmpresa","documento","nombre","codigoEapb","direccion","telefono","instalacion")
+   search_fields = ("id", "tipoDoc__nombre", "tipoEmpresa__nombre", "documento","nombre","codigoEapb","direccion","telefono" , "instalacion")
    # Filtrar
-   list_filter = ("id", "tipoDoc",  "tipoEmpresa","documento","nombre","codigoEapb","direccion","telefono")
+   list_filter = ("id", "tipoDoc",  "tipoEmpresa","documento","nombre","codigoEapb","direccion","telefono","instalacion")
 
 
 @admin.register(Conceptos)

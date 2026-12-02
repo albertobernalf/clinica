@@ -56,6 +56,7 @@ class Planta(models.Model):
     esCajero = models.CharField(max_length=1,blank=True, null= True,  default='N', editable=False)
     correo = models.EmailField(blank=True,null= True)
     imagen = models.ImageField(upload_to="fotos",  blank=True,  null= True, editable=True)
+    firma = models.CharField(max_length=100 , blank=True,  null= True, editable=True)
     fechaRegistro = models.DateTimeField(default=now, editable=False)
     estadoReg = models.CharField(max_length=1, choices=ESTADOREG_CHOICES, default='A', editable=False)
 

@@ -57,6 +57,7 @@ import urllib
 from django.http import FileResponse
 from io import BytesIO
 import io
+from basicas.models import Parametros
 
 
 
@@ -76,15 +77,18 @@ class PDFAtencionInicialUrgencias(FPDF):
 
         ## CURSOR PARA LEER ENCABEZADO
         #
-        miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+        print ("Entre header PDFAtencionInicialUrgencias")
+
+        miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                        password="123456")
 
         curt = miConexiont.cursor()
 
-        comando = 'select ' + "'" + str('Paciente en trauma') + "'" + ' seInforma, substring(cast(current_Helveticatamp as text),1,10) fecha , substring(cast(current_time as text), 1,5) as time,emp.nombre nombreEmpresa, substring(sed.nit,1,9) nit, substring(sed.nit,9,1) nitVerificacion, sed."codigoHabilitacion" habilita,emp.direccion direccionPrestador, emp.telefono telefonoPrestador, dep.nombre departamentoPrestador, dep."departamentoCodigoDian" codigoDepartamentoPrestador, mun.nombre municipioPrestador FROM facturacion_empresas emp INNER JOIN sitios_sedesclinica sed ON (sed.id=1) INNER JOIN sitios_departamentos dep ON (dep.id=emp.departamento_id) INNER JOIN sitios_municipios mun ON (mun.id = emp.municipio_id) WHERE emp. nombre like (' + "'" + str('%MEDICAL%') + "')"
+        comando = 'select ' + "'" + str('Paciente en trauma') + "'" + ' seInforma, substring(cast(current_time as text),1,10) fecha , substring(cast(current_time as text), 1,5) as time,emp.nombre nombreEmpresa, substring(sed.nit,1,9) nit, substring(sed.nit,9,1) nitVerificacion, sed."codigoHabilitacion" habilita,emp.direccion direccionPrestador, emp.telefono telefonoPrestador, dep.nombre departamentoPrestador, dep."departamentoCodigoDian" codigoDepartamentoPrestador, mun.nombre municipioPrestador FROM facturacion_empresas emp INNER JOIN sitios_sedesclinica sed ON (sed.id=1) INNER JOIN sitios_departamentos dep ON (dep.id=emp.departamento_id) INNER JOIN sitios_municipios mun ON (mun.id = emp.municipio_id) WHERE emp. nombre like (' + "'" + str('%SET%') + "')"
 
-        curt.execute(comando)
         print(comando)
+        curt.execute(comando)
+        
 
         historia = []
 
@@ -115,7 +119,16 @@ class PDFAtencionInicialUrgencias(FPDF):
         self.rect(5.0, 18.0, 200.0, 185.0)  # Coordenadas x, y, ancho, alto
         self.ln(3)
         # Logo
-        self.image('C:/EntornosPython/Pos7Particionado/vulner/static/img/MedicalFinal.jpg', 7, 19, 11, 11)
+        print ("voy ruta = ")
+
+        ruta = Parametros.objects.get(nombre='logoClinica')
+
+        print ("ruta = ", ruta)
+        print ("rutaParametro = ", ruta.parametro1)
+
+        #self.image('C:/EntornosPython/Pos7Particionado/vulner/static/app/img/varios/ClinicaAlb2.png', 7, 19, 15, 15)
+        self.image(ruta.parametro1, 7, 19, 15, 15)
+
         # Arial bold 15
         self.set_font('Helvetica', 'B', 8)
         self.ln(3)
@@ -267,8 +280,16 @@ class PDFFormatoFurips(FPDF):
         # Dibuja el borde
         pdf.rect(5.0, 18.0, 200.0, 185.0)  # Coordenadas x, y, ancho, alto
         # Logo
+        
+        ruta = Parametros.objects.get(nombre='logoClinica')
 
-        pdf.image('C:/EntornosPython/Pos7Particionado/vulner/static/img/MedicalFinal.jpg', 7, 19, 11, 11)
+        print ("ruta = ", ruta)
+        print ("rutaParametro = ", ruta.parametro1)
+
+
+
+        #pdf.image('C:/EntornosPython/Pos7Particionado/vulner/static/img/MedicalFinal.jpg', 7, 19, 11, 11)
+        pdf.image(ruta.parametro1, 7, 19, 15, 15)
         # Arial bold 15
         pdf.set_font('Helvetica', 'B', 8)
         pdf.ln(3)
@@ -319,12 +340,12 @@ def ImprimirAtencionUrgencias(request):
     pdf.add_page()
     pdf.set_font('Helvetica', 'B', 8)
     linea = 7
-
+    print("QUE PASA...")
     # El programa debe preguntar desde que Folio hasta cual Y/O desde que fecha y hasta cual fecha
 
     # Cursor recorre Laboratorios
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -427,6 +448,7 @@ def ImprimirAtencionUrgencias(request):
     pdf.ln(3)
     pdf.cell(35, 10, 'Cobertura en salud', 0, 0, 'L')
     pdf.ln(3)
+
     if regimenes.nombre == 'CONTRIBUTIVO': 
 	    pdf.cell(5, 10, 'X', 0, 0, 'L')
     pdf.cell(35, 10, 'Regimen Contributtivo', 0, 0, 'L')
@@ -450,7 +472,7 @@ def ImprimirAtencionUrgencias(request):
     pdf.set_font('Helvetica', 'B', 8)
 
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -468,7 +490,7 @@ def ImprimirAtencionUrgencias(request):
             {'id': id, 'causa': causa})
     miConexiont.close()
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -636,8 +658,8 @@ def ImprimirAtencionUrgencias(request):
 
     linea = linea + 3
     pdf.ln(3)
-
-    carpeta = 'C:\EntornosPython\Pos7Particionado/vulner/JSONCLINICA\HistoriasClinicas/'
+    print ("Voy a imprimir")
+    carpeta = 'C:\\EntornosPython\\Pos7Particionado\\vulner\\JSONCLINICA\\HistoriasClinicas\\'
     print("carpeta = ", carpeta)
 
     archivo = carpeta + '' + str(pacienteId.documento) + '_' + 'AtencionInicialUrgencias.pdf'
@@ -706,7 +728,7 @@ def ImprimirHojaAdmisionParametro(ingresoId):
     pdf.ln(1)
     linea = 7
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -808,7 +830,7 @@ def ImprimirHojaAdmisionParametro(ingresoId):
 
     ## ENTIDADES RESPONSABLE
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -867,7 +889,7 @@ def ImprimirHojaAdmisionParametro(ingresoId):
     pdf.cell(30, 10, 'Servicio solicitado', 0, 0, 'L')
     pdf.ln(2)
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -991,7 +1013,7 @@ def ImprimirHojaAdmision(request):
     pdf.ln(1)
     linea = 7
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -1126,7 +1148,7 @@ def ImprimirHojaAdmision(request):
     pdf.set_font('Helvetica', '', 8)
     ## ENTIDADES RESPONSABLE
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -1194,7 +1216,7 @@ def ImprimirHojaAdmision(request):
     pdf.cell(30, 10, 'Servicio solicitado', 0, 0, 'L')
     pdf.ln(2)
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
@@ -1307,7 +1329,7 @@ def ImpresionManilla(request):
 
     # Instantiation of inherited class
     ingresoId = request.POST["ingresoId"]
-    print("ingresoId = ", ingresoId)
+    print("Ingrese a imprimir la manilla del ingresoId = ", ingresoId)
 
     # ingresoId = request.POST["ingresoId"]
 
@@ -1321,7 +1343,7 @@ def ImpresionManilla(request):
     pacienteId = Usuarios.objects.get(id=documentoId)
     print("documentoPaciente = ", pacienteId.documento)
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
 
 
@@ -1459,7 +1481,7 @@ def ImprimirAutorizacionesAdm(request):
     pacienteId = Usuarios.objects.get(id=documentoId)
     print("documentoPaciente = ", pacienteId.documento)
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
 
 
@@ -1651,7 +1673,7 @@ def ImprimirFormatoFurips(request):
 
     ## Datos de la victima
 
-    miConexiont = psycopg2.connect(host="192.168.79.133", database="vulner7Particionado", port="5432", user="postgres",
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
 
 

@@ -71,11 +71,11 @@ function RefrescarPantalla() {
 <!--	<div id="flex-container1">
 				<div>  -->
 
-		 <table class="table " id="tablaClinicobottom"  style="height: 1px; background-color:LightGray; border: 1px solid black; border-radius: 10px;width:98%;">
+		 <table class="table " id="tablaClinicobottom" >
                         <tr>
                             <td>
                                 <label for="espMedico">Espec:</label>
-                                <select class="select-box"  id="espMedico" name="espMedico" style="width:30%;">
+                                <select class="mi-selectPanel"  id="espMedico" name="espMedico" >
                                     {% for especialidadesMedicos in EspecialidadesMedicos %}
                                     <option value="{{especialidadesMedicos.id}}"> {{especialidadesMedicos.nombre}}
                                     </option>
@@ -84,7 +84,7 @@ function RefrescarPantalla() {
                             </td>
                              <td>
                                 <label for="tiposFolio">Tipo Folio : </label>
-                                <select class="select-box"  id="tiposFolio" name="tiposFolio" style="width:30%;">
+                                <select class="mi-selectPanel"  id="tiposFolio" name="tiposFolio" >
                                     {% for tiposFolio in TiposFolio %}
                                     <option value="{{tiposFolio.id}}"> {{tiposFolio.nombre}}    </option>
                                     {% endfor %}
@@ -110,6 +110,8 @@ function RefrescarPantalla() {
                                 <tr>
 			       <th>Sel</th>    
 				   <th>Hclinica</th>   
+                   <th>Imp</th>   
+
                                     <th>id </th>
                                     <th>TipoDoc</th>
                                     <th>Documento</th>

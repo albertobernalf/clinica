@@ -24,7 +24,8 @@ import time
 from clinico.models import Historia, HistoriaExamenes, Examenes, TiposExamen, EspecialidadesMedicos, Medicos, Especialidades, TiposFolio, CausasExterna, EstadoExamenes, HistorialAntecedentes, HistorialDiagnosticos, HistorialInterconsultas, EstadosInterconsulta, HistorialIncapacidades,  HistoriaSignosVitales, HistoriaRevisionSistemas, HistoriaMedicamentos , HistorialNotasEnfermeria, EstadosInterconsulta, OrdenesClinicas, TiposOrdenesClinicas
 from sitios.models import Dependencias
 from planta.models import Planta
-from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro
+from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Empresas
+from basicas.models import Parametros
 #from contratacion.models import Procedimientos
 from usuarios.models import Usuarios, TiposDocumento
 from cartera.models  import Pagos
@@ -1200,7 +1201,8 @@ def crearHistoriaClinica(request):
                             print ("tipoOrdenMedicaRad rad = ", tipoOrdenMedicaRad.id)
 
                             ordenMedicaRad = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaRad.id)
-                           
+                            ordenNo = ordenMedicaRad.consecutivo
+
                             ordenNo = ordenNo + 1
                             print ("Orden de radiologia No .. ", ordenNo)
                             
@@ -1441,7 +1443,7 @@ def crearHistoriaClinica(request):
                             print ("tipoOrdenMedicaTer TER = ", tipoOrdenMedicaTer.id)
 
                             ordenMedicaTer = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaTer.id)
-                           
+                            ordenNo = ordenMedicaTer.consecutivo
                             ordenNo = ordenNo + 1
                             print ("Orden Terapia No .. ", ordenNo)
                             
@@ -1941,7 +1943,8 @@ def crearHistoriaClinica(request):
                             print ("tipoOrdenMedicaInc  = ", tipoOrdenMedicaInc.id)
 
                             ordenMedicaProcInc = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaInc.id)
-                           
+                            ordenNo = ordenMedicaProcInc.consecutivo
+
                             ordenNo = ordenNo + 1
                             print ("Orden interconsulta No .. ", ordenNo)
                             

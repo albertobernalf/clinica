@@ -21,7 +21,9 @@ from datetime import datetime
 from clinico.models import Historia, HistoriaExamenes, Examenes, TiposExamen, EspecialidadesMedicos, Medicos, Especialidades, TiposFolio, CausasExterna, EstadoExamenes, HistorialAntecedentes, HistorialDiagnosticos, HistorialInterconsultas, EstadosInterconsulta, HistorialIncapacidades,  HistoriaSignosVitales, HistoriaRevisionSistemas, HistoriaMedicamentos , Regimenes
 from sitios.models import Dependencias
 from planta.models import Planta
-from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro
+from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Empresas
+from basicas.models import Parametros
+
 #from contratacion.models import Procedimientos
 from usuarios.models import Usuarios, TiposDocumento
 from cartera.models  import Pagos
@@ -87,12 +89,12 @@ class PDFTriage(FPDF):
         self.set_y(-15)
         # Arial italic 8
         self.set_font('Helvetica', 'B', 8)
-        self.cell(18, 10, 'ELABORADO', 0, 0, 'C')
+        self.cell(25, 10, 'ELABORADO', 0, 0, 'L')
 
         miConexionii = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres", password="123456")
         curii = miConexionii.cursor()
 
-        comando = 'SELECT  planta.nombre plantaNombre, planta."tipoDoc_id", planta.documento 	FROM triage_triage tri INNER JOIN planta_planta planta ON (planta.id = tri."usuarioCrea_id") WHERE tri.id = ' + "'" + str(self.triageId) +"'"
+        comando = 'SELECT  planta.nombre plantaNombre, tip.nombre tioDoc, planta.documento 	FROM triage_triage tri INNER JOIN planta_planta planta ON (planta.id = tri."usuarioCrea_id") INNER JOIN usuarios_tiposdocumento tip ON (tip.id = planta."tipoDoc_id" ) WHERE tri.id = ' + "'" + str(self.triageId) +"'"
 
         curii.execute(comando)
 
@@ -100,16 +102,16 @@ class PDFTriage(FPDF):
 
         elaboro = []
 
-        for plantaNombre, tipoDoc_id, documento in curii.fetchall():
+        for plantaNombre, tipDoc, documento in curii.fetchall():
             elaboro.append(
-                {'plantaNombre': plantaNombre, 'tipoDoc_id': tipoDoc_id, 'documento': documento})
+                {'plantaNombre': plantaNombre, 'tipDoc': tipDoc, 'documento': documento})
         miConexionii.close()
 
         self.set_line_width(0.4)
-        self.rect(10, 280.0, 195.0, 15.0)  # Coordenadas x, y, ancho, alto
+        self.rect(5, 280.0, 200.0, 15.0)  # Coordenadas x, y, ancho, alto
 
-        self.cell(15, 10, 'Firmado Por:', 0, 0, 'L')
-        self.cell(25, 10, '' + str(elaboro[0]['tipoDoc_id']), 0, 0, 'L')
+        #self.cell(15, 10, 'Firmado Por:', 0, 0, 'L')
+        self.cell(45, 10, '' + str(elaboro[0]['tipDoc']), 0, 0, 'L')
         self.cell(25, 10, '' + str(elaboro[0]['documento']), 0, 0, 'L')
         self.cell(80, 10, '' + str(elaboro[0]['plantaNombre']), 0, 0, 'L')
 
@@ -1157,7 +1159,7 @@ def ImprimirTriage(request):
     pdf.set_line_width(0.4)
     # Dibuja el borde
 
-    pdf.rect(5.0, 15.0, 200.0, 60.0)  # Coordenadas x, y, ancho, alto
+    pdf.rect(5.0, 15.0, 200.0, 280.0)  # Coordenadas x, y, ancho, alto
 
     pdf.set_font('Helvetica', 'B', 8)
     pdf.ln(4)
@@ -1165,17 +1167,17 @@ def ImprimirTriage(request):
     pdf.set_font('Helvetica', '', 8)
     pdf.ln(8)
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'FECHA:', 0, 0, 'L')
+    pdf.cell(15, 10, 'FECHA:', 0, 0, 'L')
     print("triage FECHA= ", triage[0]['fechaSolicita'])
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(35, 10, str(triage[0]['fechaSolicita']), 0, 0, 'L')
+    pdf.cell(60, 10, str(triage[0]['fechaSolicita']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
     pdf.ln(4)
-    pdf.cell(10, 10, 'TIPO:', 0, 0, 'C')
+    pdf.cell(15, 10, 'TIPO:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['abrev']), 0, 0, 'L')
+    pdf.cell(20, 10, str(triage[0]['abrev']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(15, 10, 'DOCUMENTO:', 0, 0, 'C')
+    pdf.cell(20, 10, 'DOCUMENTO:', 0, 0, 'C')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(25, 10, str(triage[0]['documento']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
@@ -1185,91 +1187,92 @@ def ImprimirTriage(request):
     pdf.set_font('Helvetica', 'B', 8)
     pdf.cell(8, 10, 'EDAD:', 0, 0, 'C')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(10, 10, str(triage[0]['edad']), 0, 0, 'L')
+    pdf.cell(15, 10, str(triage[0]['edad']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
     pdf.cell(8, 10, 'SEXO:', 0, 0, 'C')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(10, 10, str(triage[0]['sexo']), 0, 0, 'L')
-    pdf.ln(4)
+    pdf.ln(10)
     pdf.set_font('Helvetica', 'B', 8)
     pdf.cell(15, 10, 'MOTIVO:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.multi_cell(0, 10, str(triage[0]['motivo']), align='J')
+    pdf.multi_cell(180, 4, str(triage[0]['motivo']), align='L')
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(20, 10, 'EXAMEN FISICO:', 0, 0, 'L')
+    pdf.cell(30, 10, 'EXAMEN FISICO:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.multi_cell(0, 10, str(triage[0]['examenFisico']), align='J')
+    pdf.multi_cell(0, 10, str(triage[0]['examenFisico']), align='L')
     print("EXA.FISICO = ",triage[0]['examenFisico'] )
     pdf.set_font('Helvetica', 'B', 8)
     pdf.cell(25, 10, 'FREC.CARDIACA:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['frecCardiaca']), 0, 0, 'L')
+    pdf.cell(10, 10, str(triage[0]['frecCardiaca']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(15, 10, 'FREC.RESPIRATORIA:', 0, 0, 'C')
+    pdf.cell(35, 10, 'FREC.RESPIRATORIA:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['frecRespiratoria']), 0, 0, 'L')
+    pdf.cell(12, 10, str(triage[0]['frecRespiratoria']), 0, 0, 'L')
+
+    #pdf.set_font('Helvetica', 'B', 8)
+    #df.cell(15, 10, 'FREC.CARDIACA:', 0, 0, 'L')
+    #pdf.set_font('Helvetica', '', 8)
+    #pdf.cell(25, 10, str(triage[0]['frecCardiaca']), 0, 0, 'L')
+    #pdf.set_font('Helvetica', 'B', 8)
+    #print("FREC.CARDIACAe = ")
+    #pdf.cell(15, 10, 'FREC.RESPIRATORIA:', 0, 0, 'L')
+    #pdf.set_font('Helvetica', '', 8)
+    #pdf.cell(25, 10, str(triage[0]['frecRespiratoria']), 0, 0, 'L')
+
+
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(15, 10, 'FREC.CARDIACA:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['frecCardiaca']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
-    print("FREC.CARDIACAe = ")
-    pdf.cell(15, 10, 'FREC.RESPIRATORIA:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['frecRespiratoria']), 0, 0, 'L')
-    pdf.ln(4)
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'SISTOLE:', 0, 0, 'L')
+    pdf.cell(25, 10, 'SISTOLE:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(25, 10, str(triage[0]['taSist']), 0, 0, 'L')
     print("TA.SIST = ")
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'DIASTOLE:', 0, 0, 'L')
+    pdf.cell(20, 10, 'DIASTOLE:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['taDiast']), 0, 0, 'L')
+    pdf.cell(15, 10, str(triage[0]['taDiast']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
     pdf.cell(10, 10, 'MEDIA:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(25, 10, str(triage[0]['taMedia']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'GLASGOW:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['glasgow']), 0, 0, 'L')
     pdf.ln(4)
+
+    pdf.set_font('Helvetica', 'B', 8)
+    pdf.cell(25, 10, 'GLASGOW:', 0, 0, 'L')
+    pdf.set_font('Helvetica', '', 8)
+    pdf.cell(10, 10, str(triage[0]['glasgow']), 0, 0, 'L')
+
 
     print("triage = ", triageId)
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'PESO:', 0, 0, 'L')
+    pdf.cell(35, 10, 'PESO:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['peso']), 0, 0, 'L')
+    pdf.cell(12, 10, str(triage[0]['peso']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'TEMPERATURA:', 0, 0, 'L')
+    pdf.cell(25, 10, 'TEMPERATURA:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(25, 10, str(triage[0]['temperatura']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'ESTATURA:', 0, 0, 'L')
+    pdf.cell(20, 10, 'ESTATURA:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['estatura']), 0, 0, 'L')
+    pdf.cell(15, 10, str(triage[0]['estatura']), 0, 0, 'L')
     print("triageestatura = ", triageId)
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'GLASGOW:', 0, 0, 'C')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['glasgow']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'GLUCOMETRIA:', 0, 0, 'C')
+    pdf.cell(10, 10, 'GLUCOMETRIA:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(25, 10, str(triage[0]['glucometria']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'SATURACION:', 0, 0, 'C')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['saturacion']), 0, 0, 'L')
     pdf.ln(4)
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(10, 10, 'ESCALADOLOR:', 0, 0, 'L')
+
+    pdf.cell(25, 10, 'SATURACION:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
-    pdf.cell(25, 10, str(triage[0]['escalaDolor']), 0, 0, 'L')
+    pdf.cell(10, 10, str(triage[0]['saturacion']), 0, 0, 'L')
     pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(15, 10, 'TRIAGE:', 0, 0, 'C')
+    pdf.cell(35, 10, 'ESCALADOLOR:', 0, 0, 'L')
+    pdf.set_font('Helvetica', '', 8)
+    pdf.cell(12, 10, str(triage[0]['escalaDolor']), 0, 0, 'L')
+    pdf.set_font('Helvetica', 'B', 8)
+    pdf.cell(25, 10, 'TRIAGE:', 0, 0, 'L')
     pdf.set_font('Helvetica', '', 8)
     pdf.cell(25, 10, str(triage[0]['triageNombre']), 0, 0, 'L')
     print("ESCALADORLO ")
