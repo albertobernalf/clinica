@@ -68,7 +68,7 @@ function arrancaInfoClinico(valorTabla,valorData)
   //  },
   ],
   info: false,
-autoWidth: false,
+  autoWidth: false,
   lengthMenu: [2, 4, 15],
            processing: true,
             serverSide: false,
@@ -79,10 +79,8 @@ autoWidth: false,
             info: false,
             columnDefs: [
               { className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
-//		  { width: '15%',  targets: [2,3] },
-      		
               		{
-            "targets": [0,1,2,3,4,5,6,7], // Índice de la columna (empieza en 0)
+            "targets": [0, 1, 2, 3, 4, 5, 6, 7], // Índice de la columna (empieza en 0)
             "className": "dt-center"
         },
 		{     "render": function ( data, type, row ) {
@@ -179,6 +177,11 @@ autoWidth: false,
             paging:false,
             info: false,
             columnDefs: [
+              { className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
+              		{
+            "targets": [0, 1, 2, 3, 4, 5, 6, 7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 		  { width: '15%',  targets: [2,3] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';
@@ -281,6 +284,12 @@ autoWidth: false,
             paging:false,
             info: false,
             columnDefs: [
+              { className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
+              		{
+            "targets": [0, 1, 2, 3, 4, 5, 6, 7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+       },
+
 		  { width: '15%',  targets: [2,3] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';
@@ -673,6 +682,11 @@ autoWidth: false,
             paging:false,
             info: false,
             columnDefs: [
+              { className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
+              		{
+            "targets": [0, 1, 2, 3, 4, 5, 6, 7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 		  { width: '15%',  targets: [2,3] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';

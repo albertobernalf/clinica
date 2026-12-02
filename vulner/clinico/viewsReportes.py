@@ -358,7 +358,33 @@ class PDFOrdenLaboratorio(FPDF):
 
     def header(self):
         # Logo
-        self.image('C:/EntornosPython/pos7Particionado/vulner/static/img/MedicalFinal.jpg', 180 ,20, 10 , 10)
+
+        try:
+            with transaction.atomic():
+                instalacion = Empresas.objects.get(instalacion='S')               
+                print(" Empresa instalacion = ", instalacion.nombre)
+                print(" Empresa instalacion = ", instalacion.id)
+                logoClinica = Parametros.objects.get(nombre='logoClinica')               
+                print(" Logo clinica = ", logoClinica.parametro1)
+                firmas = Parametros.objects.get(nombre='Firmas')                             
+                print(" firmas = ", firmas.parametro1)
+                ordenMedicaLab = Historia.objects.get(id=self.historiaId)
+                print(" ordenMedicaLab = ", ordenMedicaLab.ordenMedicaLab)                
+
+
+        except Exception as e:
+            # Aquí ya se hizo rollback automáticamente
+            print("Se hizo rollback INGRESO por:", e)
+
+        finally:
+            print("Finally")        
+
+        #self.image('C:/EntornosPython/pos7Particionado/vulner/static/img/MedicalFinal.jpg', 180 ,20, 10 , 10)
+
+        self.image(logoClinica.parametro1, 180 ,15, 15, 15)
+
+        
+        #self.image('C:/EntornosPython/pos7Particionado/vulner/static/img/MedicalFinal.jpg', 180 ,20, 10 , 10)
         # Arial bold 15
         self.set_font('Helvetica', 'B', 8)
 
@@ -380,25 +406,42 @@ class PDFOrdenLaboratorio(FPDF):
 
         if (self.tipoAdmision=='ADMISION'):
 
+            #comando = 'select  u."tipoDoc_id" , tip.nombre tipnombre, u.documento documentoPaciente, u.nombre nombre, case when genero = ' + "'" + str(
+            #    'M') + "'" + ' then ' + "'" + str('Masculino') + "'" + ' when genero= ' + "'" + str(
+            #    'F') + "'" + ' then ' + "'" + str('Femenino') + "'" + ' end as genero, cast((date_part(' + "'" + str(
+            #    'year') + "'" + ', now()) - date_part(' + "'" + str(
+            #    'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(now() as text) fecha from admisiones_ingresos adm INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = adm."tipoDoc_id" and u.id = adm.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") LEFT JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = adm."tipoDoc_id" and convIngreso.documento_id = adm.documento_id and convIngreso."consecAdmision" = adm.consec) LEFT JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + "'" + str(convenio) + "')" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = adm."serviciosActual_id")	 WHERE adm."tipoDoc_id" = ' + "'" + str(
+            #    self.tipoDocId) + "'" + ' AND adm.documento_id= ' + "'" + str(
+            #    self.documentoId) + "'" + ' AND adm.consec = ' + "'" + str(
+            #    self.consec) + "'"
             comando = 'select  u."tipoDoc_id" , tip.nombre tipnombre, u.documento documentoPaciente, u.nombre nombre, case when genero = ' + "'" + str(
                 'M') + "'" + ' then ' + "'" + str('Masculino') + "'" + ' when genero= ' + "'" + str(
                 'F') + "'" + ' then ' + "'" + str('Femenino') + "'" + ' end as genero, cast((date_part(' + "'" + str(
                 'year') + "'" + ', now()) - date_part(' + "'" + str(
-                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(now() as text) fecha from admisiones_ingresos adm INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = adm."tipoDoc_id" and u.id = adm.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") LEFT JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = adm."tipoDoc_id" and convIngreso.documento_id = adm.documento_id and convIngreso."consecAdmision" = adm.consec) LEFT JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + "'" + str(convenio) + "')" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = adm."serviciosActual_id")	 WHERE adm."tipoDoc_id" = ' + "'" + str(
-                self.tipoDocId) + "'" + ' AND adm.documento_id= ' + "'" + str(
-                self.documentoId) + "'" + ' AND adm.consec = ' + "'" + str(
-                self.consec) + "'"
+                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(to_char(now(),' + "'DD-MM-YYYY') as text)" + ' fecha from admisiones_ingresos adm INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = adm."tipoDoc_id" and u.id = adm.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") INNER JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = adm."tipoDoc_id" and convIngreso.documento_id = adm.documento_id and convIngreso."consecAdmision" = adm.consec) INNER JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = '  + str(convenio) + ")" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = adm."serviciosActual_id")	 WHERE adm."tipoDoc_id" = '  + str(
+                self.tipoDocId) +  ' AND adm.documento_id= '  + str(
+                self.documentoId)  + ' AND adm.consec = ' + str(
+                self.consec) 
+
         else:
 
+            #comando = 'select  u."tipoDoc_id" , tip.nombre tipnombre, u.documento documentoPaciente, u.nombre nombre, case when genero = ' + "'" + str(
+            #    'M') + "'" + ' then ' + "'" + str('Masculino') + "'" + ' when genero= ' + "'" + str(
+            #    'F') + "'" + ' then ' + "'" + str('Femenino') + "'" + ' end as genero, cast((date_part(' + "'" + str(
+            #    'year') + "'" + ', now()) - date_part(' + "'" + str(
+            #    'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(now() as text) fecha from triage_triage tri INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = tri."tipoDoc_id" and u.id = tri.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") LEFT JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = tri."tipoDoc_id" and convIngreso.documento_id = tri.documento_id and convIngreso."consecAdmision" = tri.consec) LEFT JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + "'" + str(convenio) + "')" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = tri."serviciosSedes_id") WHERE tri."tipoDoc_id" = ' + "'" + str(
+           #     self.tipoDocId) + "'" + ' AND tri.documento_id= ' + "'" + str(
+           #     self.documentoId) + "'" + ' AND tri.consec = ' + "'" + str(
+           #     self.consec) + "'"
+
             comando = 'select  u."tipoDoc_id" , tip.nombre tipnombre, u.documento documentoPaciente, u.nombre nombre, case when genero = ' + "'" + str(
                 'M') + "'" + ' then ' + "'" + str('Masculino') + "'" + ' when genero= ' + "'" + str(
                 'F') + "'" + ' then ' + "'" + str('Femenino') + "'" + ' end as genero, cast((date_part(' + "'" + str(
                 'year') + "'" + ', now()) - date_part(' + "'" + str(
-                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(now() as text) fecha from triage_triage tri INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = tri."tipoDoc_id" and u.id = tri.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") LEFT JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = tri."tipoDoc_id" and convIngreso.documento_id = tri.documento_id and convIngreso."consecAdmision" = tri.consec) LEFT JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + "'" + str(convenio) + "')" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = tri."serviciosSedes_id") WHERE tri."tipoDoc_id" = ' + "'" + str(
-                self.tipoDocId) + "'" + ' AND tri.documento_id= ' + "'" + str(
-                self.documentoId) + "'" + ' AND tri.consec = ' + "'" + str(
-                self.consec) + "'"
-
+                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(to_char(now(),' + "'DD-MM-YYYY') as text)" + ' fecha from triage_triage tri INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = tri."tipoDoc_id" and u.id = tri.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") INNER JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = tri."tipoDoc_id" and convIngreso.documento_id = tri.documento_id and convIngreso."consecAdmision" = tri.consec) INNER JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + str(convenio) + ")" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = tri."serviciosSedes_id") WHERE tri."tipoDoc_id" = ' + str(
+                self.tipoDocId)  + ' AND tri.documento_id= ' + str(
+                self.documentoId) + ' AND tri.consec = '  + str(
+                self.consec) 
 
         curt.execute(comando)
         print(comando)
@@ -414,36 +457,42 @@ class PDFOrdenLaboratorio(FPDF):
         miConexiont.close()
 
         ## FIN CURSOR
-
         # Define el ancho de línea
         self.set_line_width(0.4)
         # Dibuja el borde
+
         self.set_font('Helvetica', 'B', 8)
-        self.rect(10.0, 15.0, 195.0, 275.0)  # Coordenadas x, y, ancho, alto
+        self.rect(10.0, 15.0, 195.0, 260.0)  # Coordenadas x, y, ancho, alto
         self.ln(3)
-        self.cell(195, 1, 'CLINICA MEDICAL', 0, 0, 'C')
+        self.cell(195, 1, instalacion.nombre, 0, 0, 'C')
         self.ln(3)
-        self.cell(195, 1, 'LABORATORIOS', 0, 0, 'C')
+        self.cell(195, 1, 'ORDEN DE LABORATORIO', 0, 0, 'C')
         self.ln(2)
         self.set_line_width(0.5)
         self.rect(10.0, 15.0, 195.0, 15)  # Coordenadas x, y, ancho, alto
 
         self.set_font('Helvetica', 'B', 8)
+        self.cell(25,10,'Orden No:',0,0,'L')
+        self.cell(30,10,str(ordenMedicaLab.ordenMedicaLab),0,0,'L')
+
+
+        self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'PACIENTE: ', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
 
-        self.cell(25, 10, historia[0]['tipnombre'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['tipnombre'], 0, 0, 'L')
         self.cell(25, 10, historia[0]['documentoPaciente'], 0, 0, 'L')
         self.cell(25, 10, historia[0]['nombre'], 0, 0, 'L')
         self.ln(3)
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'EDAD:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(50, 10, historia[0]['edad'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['edad'] + 'Años', 0, 0, 'L')
+
         self.set_font('Helvetica', 'B', 8)
-        self.cell(20, 10, 'GENERO:', 0, 0, 'L')
+        self.cell(25, 10, 'GENERO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(50, 10, str(historia[0]['genero']), 0, 0, 'L')
+        self.cell(45, 10, str(historia[0]['genero']), 0, 0, 'L')
         self.set_font('Helvetica', 'B', 8)
         self.cell(15, 10, 'REGIMEN:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
@@ -454,34 +503,51 @@ class PDFOrdenLaboratorio(FPDF):
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'CONVENIO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(25, 10, str(historia[0]['convenio']), 0, 0, 'L')
+        print ("convenio = ", str(historia[0]['convenio']))
+
+        self.cell(30, 10, str(historia[0]['convenio']), 0, 0, 'L')
         self.ln(3)
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'SERVICIO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(25, 10, historia[0]['servicio'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['servicio'], 0, 0, 'L')
 
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'FECHA:', 0, 0, 'L')
         self.cell(25, 10, historia[0]['fecha'], 0, 0, 'L')
 
         # Line break
-        self.ln(8)
+        self.ln(14)
+
 
     # Page footer
     def footer(self):
         # Position at 1.5 cm from bottom
-        self.set_y(-25)
+        #self.set_y(-30)
+        self.set_y(-40)
         # Arial italic 8
-        self.set_font('Helvetica', 'B', 8)
-        self.cell(180, 10, 'MEDICO ORDENA', 0, 0, 'l')
-        self.ln(2)
-        self.set_font('Helvetica', '', 8)
+        self.set_font('Helvetica', 'B', 7)
+        self.cell(180, 5, 'MEDICO ORDENA', 0, 0, 'C')
+        self.ln(4)
+
+        try:
+            with transaction.atomic():
+                firmas = Parametros.objects.get(nombre='Firmas')                             
+                print(" firmas = ", firmas.parametro1)
+
+        except Exception as e:
+            # Aquí ya se hizo rollback automáticamente
+            print("Se hizo rollback INGRESO por:", e)
+
+        finally:
+            print("Finally")        
+
+
 
         miConexionii = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                        password="123456")
         curii = miConexionii.cursor()
-        comando = 'SELECT  medicos."registroMedico", planta.nombre plantaNombre, planta."tipoDoc_id", planta.documento FROM clinico_historiaexamenes exa INNER JOIN clinico_historia historia ON (historia.id=exa.historia_id) INNER JOIN planta_planta planta ON (planta.id = historia."usuarioRegistro_id")	INNER JOIN clinico_medicos medicos ON (medicos.planta_id = historia."usuarioRegistro_id") WHERE exa.historia_id = ' + "'" + str(self.historiaId) + "'" + ' group by "registroMedico", plantaNombre, planta."tipoDoc_id", documento'
+        comando = 'SELECT  medicos."registroMedico", planta.nombre plantaNombre, tip.abreviatura, planta.documento FROM clinico_historiaexamenes exa INNER JOIN clinico_historia historia ON (historia.id=exa.historia_id) INNER JOIN planta_planta planta ON (planta.id = historia."usuarioRegistro_id")	INNER JOIN clinico_medicos medicos ON (medicos.planta_id = historia."usuarioRegistro_id") INNER JOIN usuarios_tiposdocumento tip ON (tip.id=planta."tipoDoc_id" ) WHERE exa.historia_id = ' + "'" + str(self.historiaId) + "'" + ' group by "registroMedico", plantaNombre, tip.abreviatura, documento'
 
         curii.execute(comando)
 
@@ -489,28 +555,37 @@ class PDFOrdenLaboratorio(FPDF):
 
         registro = []
 
-        for registroMedico, plantaNombre, tipoDoc_id, documento in curii.fetchall():
+        for registroMedico, plantaNombre, abreviatura, documento in curii.fetchall():
             registro.append(
-                {'registroMedico': registroMedico, 'plantaNombre': plantaNombre, 'tipoDoc_id': tipoDoc_id, 'documento': documento})
+                {'registroMedico': registroMedico, 'plantaNombre': plantaNombre, 'abreviatura': abreviatura, 'documento': documento})
         miConexionii.close()
 
         self.set_line_width(0.4)
         #self.rect(10, 265.0, 195.0, 15.0)  # Coordenadas x, y, ancho, alto
+        self.set_font('Helvetica', 'B', 7)
 
         print('registro =', registro)
+        self.cell(25, 7, 'Firmado Por:', 0, 0, 'L')
+        self.cell(10, 7, '' + str(registro[0]['abreviatura']), 0, 0, 'L')
+        self.cell(25, 7, '' + str(registro[0]['documento']), 0, 0, 'L')
+        self.cell(80, 7, '' + str(registro[0]['plantaNombre']), 0, 0, 'L')
+        self.cell(50, 7, 'Registro Medico:' + str(registro[0]['registroMedico']), 0, 0, 'L')
+
+        self.ln(3)
+        self.cell(100, 9, 'Firmado Electronicamente', 0, 0, 'L')
         self.set_font('Helvetica', 'B', 8)
-        self.cell(15, 10, 'Firmado Por:', 0, 0, 'L')
-        self.set_font('Helvetica', '', 8)
-        self.cell(25, 10, '' + str(registro[0]['tipoDoc_id']), 0, 0, 'L')
-        self.cell(25, 10, '' + str(registro[0]['documento']), 0, 0, 'L')
-        self.cell(80, 10, '' + str(registro[0]['plantaNombre']), 0, 0, 'L')
-        self.set_font('Helvetica', 'B', 8)
-        self.cell(50, 10, 'Registro Medico:' + str(registro[0]['registroMedico']), 0, 0, 'L')
-        self.set_font('Helvetica', '', 8)
-        self.ln(2)
-        self.set_font('Helvetica', 'B', 8)
-        self.cell(100, 10, 'Firmado Electronicamente', 0, 0, 'L')
-        self.set_font('Helvetica', '', 8)
+
+        print ("voy a revizar la firma")
+
+        rutaFirma = firmas.parametro1 + documento + '.png'
+
+        print ("rutaFirma = ", rutaFirma)
+
+        #self.ln(2)
+        self.image(rutaFirma, 80, 261, 13, 13)
+        
+
+
         # Page number
         #self.cell(0, 10, 'Page ' + str(self.page_no()) + '/{nb}', 0, 0, 'C')
 
@@ -703,6 +778,9 @@ class PDFOrdenRadiologia(FPDF):
                 print(" Logo clinica = ", logoClinica.parametro1)
                 firmas = Parametros.objects.get(nombre='Firmas')                             
                 print(" firmas = ", firmas.parametro1)
+                ordenMedicaRad = Historia.objects.get(id=self.historiaId)
+                print(" ordenMedicaRad = ", ordenMedicaRad.ordenMedicaRad)
+
 
         except Exception as e:
             # Aquí ya se hizo rollback automáticamente
@@ -739,20 +817,20 @@ class PDFOrdenRadiologia(FPDF):
                 'M') + "'" + ' then ' + "'" + str('Masculino') + "'" + ' when genero= ' + "'" + str(
                 'F') + "'" + ' then ' + "'" + str('Femenino') + "'" + ' end as genero, cast((date_part(' + "'" + str(
                 'year') + "'" + ', now()) - date_part(' + "'" + str(
-                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(now() as text) fecha from admisiones_ingresos adm INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = adm."tipoDoc_id" and u.id = adm.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") LEFT JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = adm."tipoDoc_id" and convIngreso.documento_id = adm.documento_id and convIngreso."consecAdmision" = adm.consec) LEFT JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + "'" + str(convenio) + "')" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = adm."serviciosActual_id")	 WHERE adm."tipoDoc_id" = ' + "'" + str(
-                self.tipoDocId) + "'" + ' AND adm.documento_id= ' + "'" + str(
-                self.documentoId) + "'" + ' AND adm.consec = ' + "'" + str(
-                self.consec) + "'"
+                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(to_char(now(),' + "'DD-MM-YYYY') as text)" + ' fecha from admisiones_ingresos adm INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = adm."tipoDoc_id" and u.id = adm.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") INNER JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = adm."tipoDoc_id" and convIngreso.documento_id = adm.documento_id and convIngreso."consecAdmision" = adm.consec) INNER JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = '  + str(convenio) + ")" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = adm."serviciosActual_id")	 WHERE adm."tipoDoc_id" = '  + str(
+                self.tipoDocId) +  ' AND adm.documento_id= '  + str(
+                self.documentoId)  + ' AND adm.consec = ' + str(
+                self.consec) 
         else:
 
             comando = 'select  u."tipoDoc_id" , tip.nombre tipnombre, u.documento documentoPaciente, u.nombre nombre, case when genero = ' + "'" + str(
                 'M') + "'" + ' then ' + "'" + str('Masculino') + "'" + ' when genero= ' + "'" + str(
                 'F') + "'" + ' then ' + "'" + str('Femenino') + "'" + ' end as genero, cast((date_part(' + "'" + str(
                 'year') + "'" + ', now()) - date_part(' + "'" + str(
-                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(now() as text) fecha from triage_triage tri INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = tri."tipoDoc_id" and u.id = tri.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") LEFT JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = tri."tipoDoc_id" and convIngreso.documento_id = tri.documento_id and convIngreso."consecAdmision" = tri.consec) LEFT JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + "'" + str(convenio) + "')" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = tri."serviciosSedes_id") WHERE tri."tipoDoc_id" = ' + "'" + str(
-                self.tipoDocId) + "'" + ' AND tri.documento_id= ' + "'" + str(
-                self.documentoId) + "'" + ' AND tri.consec = ' + "'" + str(
-                self.consec) + "'"
+                'year') + "'" + ', u."fechaNacio" )) as text) edad,   reg.nombre regimen, convenio.nombre convenio , serv.nombre servicio, cast(to_char(now(),' + "'DD-MM-YYYY') as text)" + ' fecha from triage_triage tri INNER JOIN 	usuarios_usuarios u ON (u."tipoDoc_id" = tri."tipoDoc_id" and u.id = tri.documento_id) INNER JOIN usuarios_tiposDocumento tip ON (tip.id = u."tipoDoc_id") INNER JOIN facturacion_conveniospacienteingresos  convIngreso ON (convIngreso."tipoDoc_id" = tri."tipoDoc_id" and convIngreso.documento_id = tri.documento_id and convIngreso."consecAdmision" = tri.consec) INNER JOIN contratacion_convenios convenio ON (convenio.id = convIngreso.convenio_id AND convenio.id = ' + str(convenio) + ")" +  ' LEFT JOIN facturacion_empresas EMP on (emp.id =convenio.empresa_id ) LEFT JOIN clinico_regimenes reg ON (reg.id=emp.regimen_id) INNER JOIN sitios_serviciosSedes serv ON (serv.id = tri."serviciosSedes_id") WHERE tri."tipoDoc_id" = ' + str(
+                self.tipoDocId)  + ' AND tri.documento_id= ' + str(
+                self.documentoId) + ' AND tri.consec = '  + str(
+                self.consec) 
 
         print(comando)
         curt.execute(comando)
@@ -774,14 +852,18 @@ class PDFOrdenRadiologia(FPDF):
         # Dibuja el borde
 
         self.set_font('Helvetica', 'B', 8)
-        self.rect(10.0, 15.0, 195.0, 275.0)  # Coordenadas x, y, ancho, alto
+        self.rect(10.0, 15.0, 195.0, 260.0)  # Coordenadas x, y, ancho, alto
         self.ln(3)
         self.cell(195, 1, instalacion.nombre, 0, 0, 'C')
         self.ln(3)
-        self.cell(195, 1, 'RADIOLOGIA', 0, 0, 'C')
+        self.cell(195, 1, 'ORDEN DE RADIOLOGIA', 0, 0, 'C')
         self.ln(2)
         self.set_line_width(0.5)
         self.rect(10.0, 15.0, 195.0, 15)  # Coordenadas x, y, ancho, alto
+
+        self.set_font('Helvetica', 'B', 8)
+        self.cell(25,10,'Orden No:',0,0,'L')
+        self.cell(30,10,str(ordenMedicaRad.ordenMedicaRad),0,0,'L')
 
 
         self.set_font('Helvetica', 'B', 8)
@@ -795,11 +877,12 @@ class PDFOrdenRadiologia(FPDF):
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'EDAD:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(30, 10, historia[0]['edad'], 0, 0, 'L')
+        self.cell(30, 10, historia[0]['edad'] + 'Años', 0, 0, 'L')
+
         self.set_font('Helvetica', 'B', 8)
-        self.cell(20, 10, 'GENERO:', 0, 0, 'L')
+        self.cell(25, 10, 'GENERO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
-        self.cell(50, 10, str(historia[0]['genero']), 0, 0, 'L')
+        self.cell(45, 10, str(historia[0]['genero']), 0, 0, 'L')
         self.set_font('Helvetica', 'B', 8)
         self.cell(15, 10, 'REGIMEN:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
@@ -810,6 +893,8 @@ class PDFOrdenRadiologia(FPDF):
         self.set_font('Helvetica', 'B', 8)
         self.cell(25, 10, 'CONVENIO:', 0, 0, 'L')
         self.set_font('Helvetica', '', 8)
+        print ("convenio = ", str(historia[0]['convenio']))
+
         self.cell(30, 10, str(historia[0]['convenio']), 0, 0, 'L')
         self.ln(3)
         self.set_font('Helvetica', 'B', 8)
@@ -827,7 +912,8 @@ class PDFOrdenRadiologia(FPDF):
     # Page footer
     def footer(self):
         # Position at 1.5 cm from bottom
-        self.set_y(-30)
+        #self.set_y(-30)
+        self.set_y(-40)
         # Arial italic 8
         self.set_font('Helvetica', 'B', 7)
         self.cell(180, 5, 'MEDICO ORDENA', 0, 0, 'C')
@@ -883,14 +969,9 @@ class PDFOrdenRadiologia(FPDF):
 
         print ("rutaFirma = ", rutaFirma)
 
-        self.ln(2)
-
-        self.image(rutaFirma, 50, 280, 10, 5)
-
-
-
-
-
+        #self.ln(2)
+        self.image(rutaFirma, 80, 261, 13, 13)
+        
         # Page number
         #self.cell(0, 10, 'Page ' + str(self.page_no()) + '/{nb}', 0, 0, 'C')
 
@@ -2765,16 +2846,24 @@ def ImprimirOrdenLaboratorio(ingresoId2, historiaId, convenioId, tipoAdmision):
     ingresoId = ingresoId2
 
     try:
-        with transaction.atomic():
-            ingresoPaciente = Ingresos.objects.get(id=ingresoId)
-            print(" ingresosPaciente = ", ingresoPaciente.id)
+            with transaction.atomic():
+                ingresoPaciente = Ingresos.objects.get(id=ingresoId)
+                print(" ingresosPaciente = ", ingresoPaciente.id)
+                firmas = Parametros.objects.get(nombre='Firmas')                             
+                print(" firmas = ", firmas.parametro1)
+                rutaArchivosClinicos = Parametros.objects.get(nombre='Ruta Archivos Clinicos')
+                print ("carpeta = ", rutaArchivosClinicos.parametro1)
+                carpeta = rutaArchivosClinicos.parametro1
+    
+    
     except Exception as e:
-            # Aquí ya se hizo rollback automáticamente
-            print("Se hizo rollback INGRESO por:", e)
-            ingresoPaciente = Triage.objects.get(id=ingresoId)
-            print(" ingresosPaciente = ", ingresoPaciente.id)
+                # Aquí ya se hizo rollback automáticamente
+                print("Se hizo rollback INGRESO por:", e)
+                ingresoPaciente = Triage.objects.get(id=ingresoId)
+                print(" ingresosPaciente = ", ingresoPaciente.id)
+    
     finally:
-            print("Finally")
+                print("Finally")
 
     print("ingresosPaciente = ", ingresoPaciente.id)
 
@@ -2819,22 +2908,56 @@ def ImprimirOrdenLaboratorio(ingresoId2, historiaId, convenioId, tipoAdmision):
     print("matriz laboratorios = ", len(laboratorios))
 
     if (laboratorios != []):
+
         pdf.set_font('Helvetica', 'B', 8)
-        #pdf.cell(180, 1, 'LABORATORIOS', 0, 0, 'C')
+        pdf.cell(20,10,'Codigo',0,0,'L')
+        pdf.cell(100,10,'Examen',0,0,'C')
+        pdf.cell(25,10,'Cantidad',0,0,'C')
+        pdf.cell(25,10,'Observaciones',0,0,'C')
+
+        #pdf.cell(180, 1, 'LABORATORIO, 0, 0, 'C')
         pdf.set_font('Helvetica', '', 8)
-        pdf.ln(4)
+        pdf.ln(8)
+        print ("ya imprimi encabezados de laboratorio items")
 
     for l in range(0, len(laboratorios)):
-        pdf.cell(20, 10, 'Cups ' + str(laboratorios[0 + l]['codigoCups']), 0, 0, 'L')
-        pdf.cell(140, 10, '' + str(laboratorios[0 + l]['nombre']), 0, 0, 'L')
-        pdf.cell(25, 10, 'Cantidad: ' + str(laboratorios[0 + l]['cantidad']), 0, 0, 'L')
-        observaciones=str(laboratorios[0 + l]['observaciones'])
-        pdf.multi_cell(w=0, h=3, txt=observaciones, border=0, align='J', fill=False)
+        pdf.cell(20, 10,  str(laboratorios[0 + l]['codigoCups']), 0, 0, 'L')
 
-        pdf.ln(1)
+        examen=str(laboratorios[0 + l]['nombre'])
+        print("antes de examen =" , examen)
 
-    carpeta = 'C:\\EntornosPython\\pos7Particionado\\vulner\\JSONCLINICA\\HistoriasClinicas\\'
-    print ("carpeta = ", carpeta)
+        # 1. Guardar la posición actual (antes del multi_cell)
+        x_inicial = pdf.get_x()
+        y_inicial = pdf.get_y()
+
+        # 2. Definir el ancho de la primera celda y escribirla
+        ancho_celda_1 = 110
+        pdf.multi_cell(w=ancho_celda_1, h=9, txt=examen, border=0)
+
+        # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+        pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+                
+        print("despues de...")
+
+        #pdf.cell(100, 10,  str(laboratorios[0 + l]['nombre']), 0, 0, 'L')
+        pdf.cell(25, 10,  str(laboratorios[0 + l]['cantidad']), 0, 0, 'L')
+
+        observaciones=str(laboratorios[0 + l]['observaciones'])        
+
+        # 1. Guardar la posición actual (antes del multi_cell)
+        x_inicial = pdf.get_x()
+        y_inicial = pdf.get_y()
+
+        # 2. Definir el ancho de la primera celda y escribirla
+        ancho_celda_1 = 40
+        pdf.multi_cell(w=ancho_celda_1, h=9, txt=observaciones, border=0)
+
+        # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+        pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+        #pdf.multi_cell(w=0, h=3, txt=observaciones, border=0, align='J', fill=False)
+
+        pdf.ln(3)
 
     archivo = carpeta + '' + str(pacienteId.documento) + '_' + str(historiaId) + 'Laboratorio.pdf'
     nombreArchivo = str(pacienteId.documento) + '_' + str(historiaId) + 'Laboratorio.pdf'
@@ -2871,7 +2994,6 @@ def ImprimirOrdenLaboratorio(ingresoId2, historiaId, convenioId, tipoAdmision):
         json_data = json.dumps(datosMensaje, default=str)
         return HttpResponse(json_data, content_type='application/json')
 
-
     return JsonResponse({'success': True, 'message': 'Orden Laboratorio impresa!'})
 
 
@@ -2888,11 +3010,19 @@ def ImprimirOrdenRadiologia(ingresoId2, historiaId, convenioId, tipoAdmision):
         with transaction.atomic():
             ingresoPaciente = Ingresos.objects.get(id=ingresoId)
             print(" ingresosPaciente = ", ingresoPaciente.id)
+            firmas = Parametros.objects.get(nombre='Firmas')                             
+            print(" firmas = ", firmas.parametro1)
+            rutaArchivosClinicos = Parametros.objects.get(nombre='Ruta Archivos Clinicos')
+            print ("carpeta = ", rutaArchivosClinicos.parametro1)
+            carpeta = rutaArchivosClinicos.parametro1
+
+
     except Exception as e:
         # Aquí ya se hizo rollback automáticamente
         print("Se hizo rollback INGRESO por:", e)
         ingresoPaciente = Triage.objects.get(id=ingresoId)
         print(" ingresosPaciente = ", ingresoPaciente.id)
+
     finally:
         print("Finally")
 
@@ -2910,11 +3040,11 @@ def ImprimirOrdenRadiologia(ingresoId2, historiaId, convenioId, tipoAdmision):
     pdf.set_margins(left=10, top=5, right=5)
     pdf.add_page()
     pdf.set_font('Helvetica', '', 8)
-    pdf.ln(2)
+    pdf.ln(1)
 
     # El propgrama debe preguntar desde que Folio hasta cual Y/O desde que fecha y hasta cual fecha
 
-    # Cursor recorre Laboratorios
+    # Cursor recorre Radiologia
 
     miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
@@ -2937,33 +3067,63 @@ def ImprimirOrdenRadiologia(ingresoId2, historiaId, convenioId, tipoAdmision):
     print("matriz radiologia = ", len(radiologia))
 
     if (radiologia != []):
+        
         pdf.set_font('Helvetica', 'B', 8)
+        pdf.cell(20,10,'Codigo',0,0,'L')
+        pdf.cell(100,10,'Examen',0,0,'C')
+        pdf.cell(25,10,'Cantidad',0,0,'C')
+        pdf.cell(25,10,'Observaciones',0,0,'C')
+
         #pdf.cell(180, 1, 'RADIOLOGIA', 0, 0, 'C')
         pdf.set_font('Helvetica', '', 8)
-        pdf.ln(4)
+        pdf.ln(8)
+        print ("ya imprimi encabezados de radiologia items")
+
 
     for l in range(0, len(radiologia)):
-        pdf.cell(20, 10, 'Cups ' + str(radiologia[0 + l]['codigoCups']), 0, 0, 'L')
-        pdf.cell(20, 10, 'Nombre: ' , 0, 0, 'L')
+        #pdf.cell(20, 10, 'Cups ' + str(radiologia[0 + l]['codigoCups']), 0, 0, 'L')
+        pdf.cell(20, 10,  str(radiologia[0 + l]['codigoCups']), 0, 0, 'L')
+        #pdf.cell(20, 10, 'Nombre: ' , 0, 0, 'L')
         examen=str(radiologia[0 + l]['nombre'])
-        
-        pdf.multi_cell(w=0, h=1, txt=examen, border=0, align='J', fill=False)
+        print("antes de examen =" , examen)
 
-        #pdf.cell(140, 10, 'Nombre: ' + str(radiologia[0 + l]['nombre']), 0, 0, 'L')
+        # 1. Guardar la posición actual (antes del multi_cell)
+        x_inicial = pdf.get_x()
+        y_inicial = pdf.get_y()
 
-        pdf.cell(25, 10, 'Cantidad: ' + str(radiologia[0 + l]['cantidad']), 0, 0, 'L')
+        # 2. Definir el ancho de la primera celda y escribirla
+        ancho_celda_1 = 100
+        pdf.multi_cell(w=ancho_celda_1, h=9, txt=examen, border=0)
+
+        # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+        pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+                
+        print("despues de...")
+
+        pdf.cell(10, 10,  str(radiologia[0 + l]['cantidad']), 0, 0, 'L')
+
         observaciones=str(radiologia[0 + l]['observaciones'])
-        pdf.multi_cell(w=0, h=1, txt=observaciones, border=0, align='J', fill=False)
+
+        # 1. Guardar la posición actual (antes del multi_cell)
+        x_inicial = pdf.get_x()
+        y_inicial = pdf.get_y()
+
+        # 2. Definir el ancho de la primera celda y escribirla
+        ancho_celda_1 = 40
+        pdf.multi_cell(w=ancho_celda_1, h=9, txt=observaciones, border=0)
+
+        # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+        pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+        #pdf.multi_cell(w=40, h=3, txt=observaciones, border=0, align='L', fill=False)
 
         #pdf.cell(25, 1, 'Observacion: ' + str(radiologia[0 + l]['observaciones']), 0, 0, 'L')
 
-        pdf.ln(1)
-
-    carpeta = 'C:\\EntornosPython\\pos7Particionado\\vulner\\JSONCLINICA\\HistoriasClinicas\\'
-    print ("carpeta = ", carpeta)
+        pdf.ln(3)
 
     archivo = carpeta + '' + str(pacienteId.documento)+ '_' + str(historiaId)  + 'Radiologia.pdf'
     print ("archivo =" , archivo)
+
 
     try:
         # Intenta abrir el archivo directamente
@@ -2980,7 +3140,7 @@ def ImprimirOrdenRadiologia(ingresoId2, historiaId, convenioId, tipoAdmision):
         json_data = json.dumps(datosMensaje, default=str)
         return HttpResponse(json_data, content_type='application/json')
 
-    return JsonResponse({'success': True, 'message': 'Orden Laboratorio impresa!'})
+    return JsonResponse({'success': True, 'message': 'Orden Radiologia impresa!'})
 
 
 def ImprimirOrdenMedicamentos(ingresoId2, historiaId, convenioId, tipoAdmision):
