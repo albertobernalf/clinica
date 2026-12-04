@@ -601,4 +601,50 @@ $('#saveBtnResponderInterConsulta').click(function (e) {
      });
 
 
+$('#impresionClinica').on('click',  function() {
 
+	alert ("Entre impresionClinica");
+
+
+	     var post_id = $(this).data('pk');
+	alert ("post_id = " + post_id);
+    
+    var tipoSeleccion = document.getElementById("tipoSeleccion").value;
+    alert("tipoSeleccion", tipoSeleccion);
+
+	var tiposDocumentosClinicos = document.getElementById("tiposDocumentosClinicos").value;
+    var documentoImpresion = document.getElementById("documentoImpresion").value;
+    const seleccionado = document.querySelector('input[name="tipoImpresion"]:checked');
+
+    alert("tipoImpresion = " + seleccionado.value);
+    datoTipoImpresion=seleccionado.value;
+    
+
+
+    var desdeFolio = document.getElementById("desdeFolio").value;
+    var hastaFolio = document.getElementById("hastaFolio").value;
+
+    var desdeFecha = document.getElementById("desdeFecha").value;
+    var hastaFecha = document.getElementById("hastaFecha").value;
+
+    alert("voy ajax")
+
+$.ajax({
+    url: '/impresionClinica/',
+    data : {'tiposDocumentosClinicos':tiposDocumentosClinicos, 'documentoImpresion':documentoImpresion,'tipoSeleccion':tipoSeleccion, 'tipoImpresion':datoTipoImpresion, 'desdeFolio':desdeFolio,'hastaFolio':hastaFolio, 'desdeFecha':desdeFecha, 'hastaFecha':hastaFecha},
+    method: 'POST',
+    xhrFields: {
+        responseType: 'blob' // Importante: interpreta la respuesta como binario
+    },
+    success: function (data) {
+	 alert("de regreso AJAX ");
+
+        var blob = new Blob([data], { type: 'application/pdf' });
+        var link = window.URL.createObjectURL(blob);
+        window.open(link, '_blank'); // Abre el PDF en nueva pestaña [11]
+    },
+    error: function (error) {
+      document.getElementById("mensajesError").value =  data.responseText
+    }
+});
+    });

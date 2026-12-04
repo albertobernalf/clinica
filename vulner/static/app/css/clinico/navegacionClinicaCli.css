@@ -539,3 +539,90 @@ input
   margin:5px;
 
 }
+
+.flexbox
+{
+  display: flex;
+  flex-flow: row;
+  height: 300px;
+  
+}
+
+.flex-item
+{
+  background-color: rgb(117, 51, 51);
+  color:#fff;
+  font-size: 16px;
+  text-align: left;
+  width: 50%;
+  direction: ltr;
+  margin: 25px;
+  padding: 10px;
+
+}
+
+.flexboxIncapacidad
+{
+  display: flex;
+  flex-flow: column;  
+  height: 220px;
+
+  
+}
+
+.flex-itemIncapacidad
+{
+  background-color: rgb(186, 183, 183);
+  color:#fff;
+  font-size: 16px;
+  text-align: center;
+  width: 100%;
+  direction: ltr;
+  margin: 15px;
+  /* padding: 10px;*/
+
+}
+
+.flexboxCirugia
+{
+  display: flex;
+  flex-flow: column;  
+  height: 450px;
+
+  
+}
+
+.flex-itemCirugia
+{
+  background-color: rgb(186, 183, 183);
+  color:#fff;
+  font-size: 16px;
+  text-align: center;
+  width: 80%;
+  direction: ltr;
+  margin: 15px;
+  /* padding: 10px;*/
+
+}
+
+.flexboxClinica
+{
+  display: flex;
+  flex-flow: row;  
+  height: 450px;
+
+  
+}
+
+.flex-itemClinica
+{
+  background-color: rgb(206, 202, 202);
+  color:#fff;
+  font-size: 16px;
+  text-align: center;
+  width: 80%;
+  direction: ltr;
+  margin: 15px;
+  /* padding: 10px;*/
+
+}

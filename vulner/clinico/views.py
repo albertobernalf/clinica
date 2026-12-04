@@ -24,7 +24,7 @@ import time
 from clinico.models import Historia, HistoriaExamenes, Examenes, TiposExamen, EspecialidadesMedicos, Medicos, Especialidades, TiposFolio, CausasExterna, EstadoExamenes, HistorialAntecedentes, HistorialDiagnosticos, HistorialInterconsultas, EstadosInterconsulta, HistorialIncapacidades,  HistoriaSignosVitales, HistoriaRevisionSistemas, HistoriaMedicamentos , HistorialNotasEnfermeria, EstadosInterconsulta, OrdenesClinicas, TiposOrdenesClinicas
 from sitios.models import Dependencias
 from planta.models import Planta
-from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Empresas
+from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Empresas, ConveniosPacienteIngresos
 from basicas.models import Parametros
 #from contratacion.models import Procedimientos
 from usuarios.models import Usuarios, TiposDocumento
@@ -54,7 +54,7 @@ import json
 import datetime
 import cgi
 #from clinico import viewsReportes
-from clinico.viewsReportes import ImprimirOrdenLaboratorio, ImprimirOrdenIncapacidad, ImprimirOrdenRadiologia, ImprimirOrdenTerapia, ImprimirOrdenMedicamentos, ImprimirOrdenDeControl
+from clinico.viewsReportes import ImprimirOrdenLaboratorio, ImprimirOrdenIncapacidad, ImprimirOrdenRadiologia, ImprimirOrdenTerapia, ImprimirOrdenMedicamentos, ImprimirOrdenDeControl, ImprimirOrdenProcNoQx
 from django.db import transaction
 import traceback
 from django.db import transaction, IntegrityError
@@ -1677,12 +1677,13 @@ def crearHistoriaClinica(request):
 
                         if (conteoNoQx>= 1):
 
-                            tipoOrdenMedicaProcNoQx = TiposOrdenesClinicas.objects.get(nombre="PROCEDIMIENTONOQX")
+                            tipoOrdenMedicaProcNoQx = TiposOrdenesClinicas.objects.get(nombre="PROCEDIMIENTO NOQX")
                             print("tipoOrdenMedicaProcNoQx = ",tipoOrdenMedicaProcNoQx)
                             print ("tipoOrdenMedicaProcNoQx  = ", tipoOrdenMedicaProcNoQx.id)
 
                             ordenMedicaProcNoQx = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaProcNoQx.id)
-                           
+                            ordenNo = ordenMedicaProcNoQx.consecutivo
+
                             ordenNo = ordenNo + 1
                             print ("Orden Terapia No .. ", ordenNo)
                             
@@ -1902,19 +1903,19 @@ def crearHistoriaClinica(request):
                             hastaFecha=key7["hastaFecha"]
                             #desdeFecha = datetime.datetime.strptime(desdeFecha, "YYYY-MM-DD")
                             #hastaFecha = datetime.datetime.strptime(hastaFecha, "YYYY-MM-DD")
-                            desdeFecha = fechaRegistro
-                            hastaFecha = fechaRegistro
+                            #desdeFecha = fechaRegistro
+                            #hastaFecha = fechaRegistro
                             print("desdeFecha =" , desdeFecha)
                             numDias=key7["numDias"]
                             descripcion=key7["descripcion"]
-                            conteoInca=conteoInca+1
+
 
                             print("voy a guardar incapacidad")
 
                             if tiposIncapacidad != "":
                                 print("voy a guardar incapacidad")
 
-                                comando = 'INSERT INTO clinico_historialincapacidades ("tiposIncapacidad_id","diagnosticosIncapacidad_id",descripcion,"desdeFecha", "hastaFecha", "numDias",historia_id, "estadoReg","fechaRegistro") values (' + "'" + str(tiposIncapacidad) + "','" + str(diagnosticosIncapacidad) + "','" + str(descripcion) + "','" + str(desdeFecha) + "','" + str(hastaFecha) +  "','"  + str(historiaId) + "','" + str(historiaId) + "','A','"  + str(fechaRegistro) + "') RETURNING id"
+                                comando = 'INSERT INTO clinico_historialincapacidades ("tiposIncapacidad_id","diagnosticosIncapacidad_id",descripcion,"desdeFecha", "hastaFecha", "numDias",historia_id, "estadoReg","fechaRegistro") values (' + "'" + str(tiposIncapacidad) + "','" + str(diagnosticosIncapacidad) + "','" + str(descripcion) + "','" + str(desdeFecha) + "','" + str(hastaFecha) +  "','"  + str(numDias) + "','" + str(historiaId) + "','A','"  + str(fechaRegistro) + "') RETURNING id"
                                 print("comando = ", comando)
                                 resultado = cur3.execute(comando)
                                 g = cur3.fetchone()[0]
@@ -1924,26 +1925,27 @@ def crearHistoriaClinica(request):
 
                                 #g = HistorialIncapacidades(tiposIncapacidad_id=tiposIncapacidad, diagnosticosIncapacidad_id=diagnosticosIncapacidad,  descripcion=descripcion,desdeFecha=desdeFecha,  hastaFecha=hastaFecha, numDias=numDias,  historia_id=historiaId,estadoReg='A', fechaRegistro=fechaRegistro)
                                 #g.save()
+                                conteoInca=conteoInca+1
                                 print("ya guarde incapacidad")
 
 
                         print("Longitud de incapaciddaes = " , len(incapForm[0]))
 
-                        if len(incapForm[0]) > 1:
+                        #if len(incapForm[0]) > 1:
 
-                            print("Entre imprimir incapacidad")
-                            ingresoId2=ingresosPaciente.id
-                            ImprimirOrdenIncapacidad(ingresoId2, historiaId)
+                        #    print("Entre imprimir incapacidad")
+                        #    ingresoId2=ingresosPaciente.id
+                        #    ImprimirOrdenIncapacidad(ingresoId2, historiaId)
 
-                        if (len(incapForm[0]) >1 ):
-
+                        #if (len(incapForm[0]) >=1 ):
+                        if (conteoInca>=1):
 
                             tipoOrdenMedicaInc = TiposOrdenesClinicas.objects.get(nombre="INCAPACIDAD")
                             print("tipoOrdenMedicaInc = ",tipoOrdenMedicaInc)
                             print ("tipoOrdenMedicaInc  = ", tipoOrdenMedicaInc.id)
 
-                            ordenMedicaProcInc = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaInc.id)
-                            ordenNo = ordenMedicaProcInc.consecutivo
+                            ordenMedicaInc = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaInc.id)
+                            ordenNo = ordenMedicaInc.consecutivo
 
                             ordenNo = ordenNo + 1
                             print ("Orden interconsulta No .. ", ordenNo)
@@ -1953,6 +1955,8 @@ def crearHistoriaClinica(request):
 
                             comando = "UPDATE clinico_ordenesclinicas SET consecutivo = " +  str(ordenNo) +  '  WHERE "tipoOrden_id" = ' + "'"  + str(ordenMedicaInc.id) + "'"
                             cur3.execute(comando)
+
+                        
 
                         # Fin Grabacion incapacidades
 
@@ -2357,14 +2361,14 @@ def crearHistoriaClinica(request):
                                     #miConexiont.close()
 
                                     #consecLiquidacion = int(consecLiquidacion) + 1
-
+                        ordenNo = 0
                         if (conteoMed >= 1):
 
                             tipoOrdenMedicaMed = TiposOrdenesClinicas.objects.get(nombre="MEDICAMENTO")
                             print("tipoOrdenMedicaMed = ",tipoOrdenMedicaMed)
                             print ("tipoOrdenMedicaMed  = ", tipoOrdenMedicaMed.id)
 
-                            ordenMedicaProcMed = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaMed.id)
+                            ordenMedicaMed = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaMed.id)
                            
                             ordenNo = ordenNo + 1
                             print ("Orden MEDICAMENTOS No .. ", ordenNo)
@@ -2427,6 +2431,12 @@ def crearHistoriaClinica(request):
                                 print("serviciosAdministrativos =", serviciosAdministrativos)
 
                                 solicitaSangre = request.POST["solicitaSangre"]
+
+                                if solicitaSangre == "on":
+                                    solicitaSangre = 'S'
+                                else:
+                                    solicitaSangre = 'N'
+
                                 print("solicitaSangre =", solicitaSangre)
 
                                 describeSangre = request.POST["describeSangre"]
@@ -2436,27 +2446,71 @@ def crearHistoriaClinica(request):
                                 print("cantidadSangre =", cantidadSangre)
 
                                 solicitaCamaUci = request.POST["solicitaCamaUci"]
+
+                                if solicitaCamaUci == "on":
+                                    solicitaCamaUci = 'S'
+                                else:
+                                    solicitaCamaUci = 'N'
+
                                 print("solicitaCamaUci =", solicitaCamaUci)
 
                                 solicitaMicroscopio = request.POST["solicitaMicroscopio"]
+
+                                if solicitaMicroscopio == "on":
+                                    solicitaMicroscopio = 'S'
+                                else:
+                                    solicitaMicroscopio = 'N'
+
                                 print("olicitaMicroscopio =", solicitaMicroscopio)
 
                                 solicitaCamaUci = request.POST["solicitaCamaUci"]
+                                if solicitaCamaUci == "on":
+                                    solicitaCamaUci = 'S'
+                                else:
+                                    solicitaCamaUci = 'N'
+
+
                                 print("solicitaCamaUci =", solicitaCamaUci)
 
                                 solicitaRx = request.POST["solicitaRx"]
+
+                                if solicitaRx == "on":
+                                    solicitaRx = 'S'
+                                else:
+                                    solicitaRx = 'N'
+
+
                                 print("solicitaRx =", solicitaRx)
 
-                                solicitaCamaUci = request.POST["solicitaCamaUci"]
-                                print("solicitaCamaUci =", solicitaCamaUci)
-
                                 solicitaOsteosintesis = request.POST["solicitaOsteosintesis"]
+                                if solicitaOsteosintesis == "on":
+                                    solicitaOsteosintesis = 'S'
+                                else:
+                                    solicitaOsteosintesis = 'N'
+
                                 print("solicitaOsteosintesis =", solicitaOsteosintesis)
                                 solicitaBiopsia = request.POST["solicitaBiopsia"]
+
+                                if solicitaBiopsia == "on":
+                                    solicitaBiopsia = 'S'
+                                else:
+                                    solicitaBiopsia = 'N'
+
                                 print("solicitaBiopsia =", solicitaBiopsia)
                                 solicitaMalla = request.POST["solicitaMalla"]
+                                if solicitaMalla == "on":
+                                    solicitaMalla = 'S'
+                                else:
+                                    solicitaMalla = 'N'
+
                                 print("solicitaMalla =", solicitaMalla)
                                 solicitaOtros = request.POST["solicitaOtros"]
+                                if solicitaOtros == "on":
+                                    solicitaOtros = 'S'
+                                else:
+                                    solicitaOtros = 'N'
+
+
                                 print("solicitaOtros =", solicitaOtros)
 
                                 anestesia = request.POST["anestesia"]
@@ -2468,24 +2522,74 @@ def crearHistoriaClinica(request):
                                 print("username =", username)
 
                                 solicitaHospitalizacion = request.POST["solicitaHospitalizacion"]
+                                
+                                if solicitaHospitalizacion == "on":
+                                    solicitaHospitalizacion = 'S'
+                                else:
+                                    solicitaHospitalizacion = 'N'
+
                                 print("solicitaHospitalizacion =", solicitaHospitalizacion)
+
+                                
                                 solicitaAyudante = request.POST["solicitaAyudante"]
+                                if solicitaAyudante == "on":
+                                    solicitaAyudante = 'S'
+                                else:
+                                    solicitaAyudante = 'N'
+
                                 print("solicitaAyudante =", solicitaAyudante)
                                 solicitaTiempoQx = request.POST["solicitaTiempoQx"]
+
+                                if solicitaTiempoQx == "on":
+                                    solicitaTiempoQx = 'S'
+                                else:
+                                    solicitaTiempoQx = 'N'
+
                                 print("solicitaTiempoQx =", solicitaTiempoQx)
 
                                 solicitaTipoQx = request.POST["solicitaTipoQx"]
+
+                                if solicitaTipoQx == "on":
+                                    solicitaTipoQx = 'S'
+                                else:
+                                    solicitaTipoQx = 'N'
+
                                 print("solicitatipoQx =", solicitaTipoQx)
                                 solicitaAnestesia = request.POST["solicitaAnestesia"]
+
+                                if solicitaAnestesia == "on":
+                                    solicitaAnestesia = 'S'
+                                else:
+                                    solicitaAnestesia = 'N'
+
+
                                 print("solicitaAnestesia =", solicitaAnestesia)
                                 solicitaOtros = request.POST["solicitaOtros"]
+
+                                if solicitaOtros == "on":
+                                    solicitaOtros = 'S'
+                                else:
+                                    solicitaOtros = 'N'
+
                                 print("solicitaOtros =", solicitaOtros)
                                 tiempoMaxQx = request.POST["tiempoMaxQx"]
                                 print("tiempoMaxQx =", tiempoMaxQx)
                                 solicitaAutoSutura = request.POST["solicitaAutoSutura"]
+
+                                if solicitaAutoSutura == "on":
+                                    solicitaAutoSutura = 'S'
+                                else:
+                                    solicitaAutoSutura = 'N'
+
                                 print("solicitaAutoSutura =", solicitaAutoSutura)
 
                                 solicitaSoporte = request.POST["solicitaSoporte"]
+
+                                if solicitaSoporte == "on":
+                                    solicitaSoporte = 'S'
+                                else:
+                                    solicitaSoporte = 'N'
+
                                 print("solicitaSoporte =", solicitaSoporte)
 
                                 describeOtros = request.POST["describeOtros"]
@@ -2567,7 +2671,7 @@ def crearHistoriaClinica(request):
                                 resultado = cur3.execute(comando)
                                 cirugiaId = cur3.fetchone()[0]
 
-
+                                print("A programar la cirugia ")
                                 comando2 = 'INSERT INTO cirugia_programacioncirugias ("consecAdmision", "fechaRegistro", "estadoReg", documento_id, "sedesClinica_id", "tipoDoc_id", "usuarioRegistro_id",  "estadoProgramacion_id", cirugia_id) values (' + "'" + str(
                                     registroIngreso.consec) + "','" + str(fechaRegistro) + "','" + str(estadoReg) + "','" + str(
                                     registroIngreso.documento_id) + "','" + str(sedesClinica_id) + "','" + str(
@@ -2580,14 +2684,16 @@ def crearHistoriaClinica(request):
                                 #cur3.close()
                                 #miConexion3.close()
 
+                                print("Voy a tomar el ID de TiposrdenesClinicas")
+                                tipoOrdenMedicaQx = TiposOrdenesClinicas.objects.get(nombre="QUIRURGICA")
+                                print ("tipoOrdenMedicaQx = ", tipoOrdenMedicaQx.id)
 
-                                ordenMedicaQx = TiposOrdenesClinicas.objects.filter(nombre="QUIRURGICA")
+                                ordenMedicaQx = OrdenesClinicas.objects.get(tipoOrden_id=tipoOrdenMedicaQx.id)
 
-                                print ("consecutivo QUIRURGICA = ", ordenMedicaQx.consecutivo)
                                 ordenNo = ordenMedicaQx.consecutivo
-                                ordenNo += ordenNo
+                                ordenNo = ordenNo+1
                                 
-                                comando = "UPDATE clinico_historia SET ordenMedicaQx = '" + str(ordenNo) + "' WHERE id = " + str(historiaId)
+                                comando = 'UPDATE clinico_historia SET "ordenMedicaQx" = ' + str(ordenNo) + " WHERE id = " + str(historiaId)
                                 cur3.execute(comando)
 
                                 comando = "UPDATE clinico_ordenesclinicas SET consecutivo = '" + str(ordenNo) + "'" + '  WHERE "tipoOrden_id" = ' + str(ordenMedicaQx.id)                     
@@ -2726,6 +2832,7 @@ def crearHistoriaClinica(request):
                     print("No Encontre ordenes de laboratrio")
 
                 print ("pase_00")
+
                 if conteoRad >=  1:
                     print("Encontre ordenes de radiologia")
                     
@@ -2752,12 +2859,23 @@ def crearHistoriaClinica(request):
                    archivoOrdenDeMedicamentos = ImprimirOrdenMedicamentos(ingresoId2, historiaId, convenioId, tipoAdmision)
                    nombres_archivos.append(archivoOrdenDeMedicamentos)
 
-                if conteoInca >= 2:
+
+                if conteoNoQx >= 1:
+                   print("Entre imprimir NoQx")
+                   ingresoId2 = ingresosPaciente.id
+                   archivoOrdenDeProcNoQx = ImprimirOrdenProcNoQx(ingresoId2, historiaId, convenioId, tipoAdmision)
+                   nombres_archivos.append(archivoOrdenDeProcNoQx)
+
+                print("Valido si hay o No incapacidad a IMPRIMIR = ",len(incapForm[0]) )
+                                                                      
+                #if (len(incapForm[0]) >=1 ):
+
+                if (conteoInca >=1):
+                #if conteoInca >= 1:
                    print("Entre imprimir Incapacidades")
                    ingresoId2 = ingresosPaciente.id
                    archivoOrdenDeIncapacidad = ImprimirOrdenIncapacidad(ingresoId2, historiaId, convenioId, tipoAdmision)
                    nombres_archivos.append(archivoOrdenDeIncapacidad)
-
 
                 print ("nombres_archivos = " , nombres_archivos)
                 for nombre in nombres_archivos:
@@ -4658,3 +4776,116 @@ def load_dataInfoEvolucion(request, data):
     serialized1 = json.dumps(infoEvolucion, default=serialize_datetime)
 
     return HttpResponse(serialized1, content_type='application/json')
+
+
+
+#def ImpresionClinica(request, tiposDocumentosClinicos, documentoImpresion, tipoImpresion, desdeFolio, hastaFolio, desdeFecha, hastaFecha):
+def ImpresionClinica(request):
+
+    context = {}
+    print("Entre impresionClinica")
+    tiposDocumentosClinicos = request.POST["tiposDocumentosClinicos"]
+    print ("tiposDocumentosClinicos =",tiposDocumentosClinicos)
+    documentoImpresion = request.POST["documentoImpresion"]
+    print ("documentoImpresion =",documentoImpresion)
+    tipoSeleccion = request.POST["tipoSeleccion"]   
+    print ("tipoSeleccion =",tipoSeleccion)
+
+    tipoImpresion = request.POST["tipoImpresion"]   
+    print ("tipoImpresion =",tipoImpresion)
+    desdeFolio = request.POST["desdeFolio"]
+    print ("desdeFolio =",desdeFolio)
+    hastaFolio = request.POST["hastaFolio"]
+    print ("hastaFolio =",hastaFolio)
+    desdeFecha = request.POST["desdeFecha"]
+    print ("desdeFecha =",desdeFecha)
+    hastaFecha = request.POST["hastaFecha"]
+    print ("hastaFecha =",hastaFecha)
+    tipoAdmision='ADMISION'
+
+    # Combo de Medicos Especialidades
+
+    ## aqui conseguimos el id del documento del paciente
+
+    try:
+        with transaction.atomic():
+            idPaciente = Usuarios.objects.get(documento=documentoImpresion, tipoDoc_id=tiposDocumentosClinicos)
+            print(" idPaciente = ", idPaciente.id)
+
+    except Exception as e:
+        # Aquí ya se hizo rollback automáticamente
+        print("Se hizo rollback INGRESO por:", e)
+    finally:
+        print("Finally")
+
+
+    miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres", password="123456")
+    curt = miConexiont.cursor()
+
+    if tipoImpresion == "folio":
+        print("Entre folio")
+
+        comando ='SELECT his.id id, his."consecAdmision" consecAdmision  FROM public.clinico_historia his WHERE his."tipoDoc_id" = ' + "'" + str(tiposDocumentosClinicos) + "' AND his.documento_id = "  + str(idPaciente.id)  + ' AND his.folio >= ' + str(desdeFolio)   + ' AND his.folio <= ' + str(hastaFolio) + ' ORDER BY his.folio'
+
+    else:
+        comando ='SELECT his.id id, his."consecAdmision" consecAdmision FROM public.clinico_historia his WHERE his."tipoDoc_id" = ' + "'" + str(tiposDocumentosClinicos) + "' AND his.documento_id = "  + str(idPaciente.id)  + ' AND his.fecha >= ' + str(desdeFecha)   + ' AND his.fecha <= ' + str(hastaFecha) + ' ORDER BY his.folio'
+
+    print(comando)    
+    curt.execute(comando)
+
+    rangoHistoriaId = []
+
+    for id, consecAdmision in curt.fetchall():
+        rangoHistoriaId.append({'id': id, 'consecAdmision': consecAdmision})
+
+
+    print("rangoHistoriaId",rangoHistoriaId)
+
+    miConexiont.close()
+
+    for i in range(len(rangoHistoriaId)):
+        historiaId = rangoHistoriaId[i]['id']
+        print("historiaId:", historiaId)
+        consecAdmision = rangoHistoriaId[i]['consecAdmision']
+        print("consecAdmision:", consecAdmision)
+        ingresoIdx = Ingresos.objects.get(tipoDoc_id=tiposDocumentosClinicos.strip(), documento_id=idPaciente.id, consec=consecAdmision)
+        print("ingresoIdx:", ingresoIdx)
+        ingresoId2=ingresoIdx.id
+        print("ingresoId2:", ingresoId2)
+        convenioId = ConveniosPacienteIngresos.objects.filter(tipoDoc_id=tiposDocumentosClinicos, documento_id=idPaciente.id,
+                                                              consecAdmision=consecAdmision).aggregate(Max('convenio_id'))          
+
+        print("convenioId = ", convenioId['convenio_id__max'])
+        convenio = convenioId['convenio_id__max']
+
+        
+        if (tipoSeleccion=='Laboratorio'):
+            print ("Laboratorio..")
+            ImprimirOrdenLaboratorio(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tipoSeleccion=='Radiologia'):
+            print ("Radiologia..")
+            ImprimirOrdenRadiologia(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tipoSeleccion=='Terapia'):
+            print ("Terapia..")
+            ImprimirOrdenTerapia(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tiposDocumentosClinicos=='ProcedNoQx'):
+            ImprimirOrdenProcedNoQx(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tipoSeleccion=='Control'):
+            ImprimirOrdenDeControl(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tipoSeleccion=='Incapacidad'):
+            ImprimirOrdenIncapacidad(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tipoSeleccion=='Formulacion'):
+            print ("Formulacion..")
+            ImprimirOrdenMedicamentos(ingresoId2, historiaId, convenio, tipoAdmision)
+
+
+    return JsonResponse(json.dumps(rangoHistoriaId), safe=False)
+
+
+

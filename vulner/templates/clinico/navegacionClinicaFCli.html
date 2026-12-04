@@ -555,6 +555,7 @@
 
         <!-- INICIO TABLE DE  EL DATATABLE  -->
 
+
         <div class="tabla-contenedor">
             <div class="row">
 
@@ -593,10 +594,8 @@
         </div>
 
         <!-- FIN TABLE DE  EL DATATABLE  -->
-
-
-
-
+        <br>
+        <br>
 
         <form method="POST" id="formSignos">
 
@@ -713,13 +712,13 @@
                     <input type="hidden" id="ordenMedicaLab" name="ordenMedicaLab" value="0">
 
                     Observaciones:
-                    <input type="text" id="observa" name="observa">
+                    <input type="text" id="observaLab" name="observaLab">
 
 
 
                     <span class="boton-desplegable"><a href="javascript:void(0)"
                             id="BtnAdicionarLaboratorio">Adicion</a>
-                        <img src="{% static 'img/un-dedo.png'%}" alt="Cargar" width="30" height="30"></img>
+                        <img src="{% static 'app/img/varios/un-dedo.png'%}" alt="Cargar" width="30" height="30"></img>
 
                     </span>
                 </div>
@@ -1099,9 +1098,14 @@
         </center>
     </article>
 <article id="Clinica">
+    <br>
+        
+
+
 
     {% csrf_token %}
-    <div id="centraParra">
+    <div class="flexboxClinica">
+    <div class="flex-itemClinica">
 
         {{historiaForm.apache2.label}}
         {{historiaForm.apache2}}
@@ -1121,7 +1125,7 @@
         {{ historiaForm.llenadoCapilar }}
 
     </div>
-    <div id="centraParra">
+    <div class="flex-itemClinica">
         {{ historiaForm.neurologia.label }}
         {{ historiaForm.neurologia }}
         {{ historiaForm.irritacion.label }}
@@ -1137,7 +1141,7 @@
         {{ historiaForm.inmovilizacion.label }}
         {{ historiaForm.inmovilizacion }}
         </div>
-        <div id="centraParra">
+        <div class="flex-itemClinica">
 
         {{ historiaForm.notaAclaratoria.label }}
         {{ historiaForm.notaAclaratoria }}
@@ -1146,7 +1150,7 @@
         {{ historiaForm.textoNotaAclaratoria.label }}
         {{ historiaForm.textoNotaAclaratoria}}
     </div>
-    <div id="centraParra">
+    <div class="flex-itemClinica">
         {{ historiaForm.examenFisico.label }}
         {{ historiaForm.examenFisico}}
         {{ historiaForm.noQx.label }}
@@ -1160,7 +1164,7 @@
         {{ historiaForm.riesgos.label }}
         {{ historiaForm.riesgos}}
     </div>
-    <div id="centraParra">
+    <div class="flex-itemClinica">
         {{ historiaForm.trombocitopenia.label }}
         {{ historiaForm.trombocitopenia}}
         {{ historiaForm.hipotension.label }}
@@ -1170,7 +1174,7 @@
         {{ historiaForm.ingestaAlcohol.label }}
         {{ historiaForm.ingestaAlcohol}}
     </div>
-    <div id="centraParra">
+    <div class="flex-itemClinica">
         {{ historiaForm.inmovilizacionObservaciones.label }}
         {{ historiaForm.inmovilizacionObservaciones}}
 
@@ -1181,72 +1185,81 @@
         {{ historiaForm.manejoQx.label }}
         {{ historiaForm.manejoQx}}
     </div>
-
+</div>
 </article>
 
 
     <article id="Cirugias">
 
+            <br>
 
-        <form id="postFormCirugiaClinica" name="postFormCirugiaClinica">
+<form id="postFormCirugiaClinica" name="postFormCirugiaClinica">
 
-            <div id="centraParra">
-                Cirugia:
-                <input type="checkbox" id="cBoxCirugia" name="cBoxCirugia" value="" />           
+
+    <div class="flexboxCirugia">
+        <div class="flex-itemCirugia">
+            Cirugia:
+            <input type="checkbox" id="cBoxCirugia" name="cBoxCirugia" value="" />
 
             Hosp:
             <input type="checkbox" id="solicitaHospitalizacion" name="solicitaHospitalizacion" placeholder="Hosp">
             Ayudante:
-            <input type="checkbox" id="solicitaAyudante" name="solicitaAyudante"  placeholder="Ayudante">
-            <input type="text" id="solicitaTiempoQx" name="solicitaTiempoQx" size="1" maxlength="25"  placeholder="TiempoQx">
+            <input type="checkbox" id="solicitaAyudante" name="solicitaAyudante" placeholder="Ayudante">
+            <input type="text" id="solicitaTiempoQx" name="solicitaTiempoQx" size="1" maxlength="25"
+                placeholder="TiempoQx">
             <input type="text" id="solicitaTipoQx" name="solicitaTipoQx" size="1" maxlength="25" placeholder="tipoQx">
             Solicita Anestesia:
-            <input type="checkbox" id="solicitaAnestesia" name="solicitaAnestesia"  placeholder="Solicita Anestesia">
+            <input type="checkbox" id="solicitaAnestesia" name="solicitaAnestesia" placeholder="Solicita Anestesia">
             Otros:
             <input type="checkbox" id="solicitaOtros" name="solicitaOtros" size="1" placeholder="Otros">
-            
+
             <input type="text" id="tiempoMaxQx" name="tiempoMaxQx" size="10" maxlength="20" placeholder="tiempoMaxQx">
             AutoSutura:
             <input type="checkbox" id="solicitaAutoSutura" name="solicitaAutoSutura" placeholder="AutoSutura">
             Soporte:
             <input type="checkbox" id="solicitaSoporte" name="solicitaSoporte" placeholder="Soporte">
+
+        </div>
+        <div class="flex-itemCirugia">
+            Otros:
             <input type="checkbox" id="describeOtros" name="describeOtros" placeholder="describeOtros">
 
             Solicita Sangre
             <input type="checkbox" id="solicitaSangre" name="solicitaSangre" placeholder="Sangre">
-            <input type="text" id="describeSangre" name="describeSangre" size="1" maxlength="1"  placeholder="describeSangre">
-            <input type="text" id="cantidadSangre" name="cantidadSangre" size="1" maxlength="1"  placeholder="cantidadSangre">
-            </div>
+            <input type="text" id="describeSangre" name="describeSangre" size="1" maxlength="1"
+                placeholder="describeSangre">
+            <input type="text" id="cantidadSangre" name="cantidadSangre" size="1" maxlength="1"
+                placeholder="cantidadSangre">
 
-            <div id="centraParra">
             CamaUci:
             <input type="checkbox" id="solicitaCamaUci" name="solicitaCamaUci" placeholder="CamaUci">
             Microscopia:
-            <input type="checkbox" id="solicitaMicroscopio" name="solicitaMicroscopio"  placeholder="Microscopio">
+            <input type="checkbox" id="solicitaMicroscopio" name="solicitaMicroscopio" placeholder="Microscopio">
             Rayos X:
-            <input type="checkbox" id="solicitaRx" name="solicitaRx"  placeholder="Rx">
+            <input type="checkbox" id="solicitaRx" name="solicitaRx" placeholder="Rx">
             Osteosintesis_
-            <input type="text" id="solicitaOsteosintesis" name="solicitaOsteosintesis" size="1" maxlength="1" placeholder="Osteosintesis">
+            <input type="text" id="solicitaOsteosintesis" name="solicitaOsteosintesis" size="1" maxlength="1"
+                placeholder="Osteosintesis">
             Biopsia
             <input type="checkbox" id="solicitaBiopsia" name="solicitaBiopsia" placeholder="Biopsia">
             Malla
-            <input type="checkbox" id="solicitaMalla" name="solicitaMalla"  placeholder="Malla">
+            <input type="checkbox" id="solicitaMalla" name="solicitaMalla" placeholder="Malla">
 
             <input type="hidden" id="username3_id" name="username3_id">
+        </div>
+        <div class="flex-itemCirugia">
 
             <label for="anestesia">Tipo Anestesia:</label>
-            
+
             <select class="mi-selectMed" id="anestesia" tabindex="0" name="anestesia" required>
                 {% for tiposAnestesia in TiposAnestesia %}
                 <option value="{{tiposAnestesia.id}}"> {{tiposAnestesia.nombre}}</option>
                 {% endfor %}
             </select>
 
-            </div>
-            <div id="centraParra">
 
             <label for="tiposCirugia">TipoCirugia:</label>
-            
+
             <select class="mi-selectMed" id="tiposCirugia" tabindex="0" name="tiposCirugia" required>
                 {% for tiposCirugia in TiposCirugia %}
                 <option value="{{tiposCirugia.id}}"> {{tiposCirugia.nombre}}</option>
@@ -1269,6 +1282,8 @@
                 {% endfor %}
             </select>
 
+        </div>
+        <div class="flex-itemCirugia">
             <label for="dxRel1">dx Relacionado1:</label>
 
             <select class="mi-select" id="dxRel1" tabindex="0" name="dxRel1" required>
@@ -1276,11 +1291,9 @@
                 <option value="{{diagnosticosCirugia.id}}"> {{diagnosticosCirugia.nombre}}</option>
                 {% endfor %}
             </select>
-            </div>
-
+        </div>
+    </div>
 </form>
-
-
 
 </article>
 
@@ -1473,6 +1486,8 @@
 </article>
 
 <article id="Antecedentes">
+    <br>
+    <br>
 
     <!-- desde aqui resultados ya de Antecedentedel ingreso -->
     <table id="tablaInfoAntecedente" class=" display table table-striped table-sm fs-6 nowrap">
@@ -1574,37 +1589,39 @@
 
     </table>
 
-
+    
     <form method="POST" id="formIncapacidades">
-
-        <div id="centraParra">
-        Tipo Incapacidad:
-        {{IncapacidadesForm.tiposIncapacidad}}
-        </div>
-        <div id="centraParra">
-        Diagnostico:
-        {{IncapacidadesForm.diagnosticosIncapacidad}}
-        </div>
-        <div id="centraParra">
-        Inicia:
-        {{IncapacidadesForm.desdeFecha}}
-        Termina:
-        {{IncapacidadesForm.hastaFecha}}
-        Numero de dias:
-        {{IncapacidadesForm.numDias}}
-        </div>
-        <div id="centraParra">
-        Descripcion:
-        {{IncapacidadesForm.descripcion}}
+    
+        <div class="flex-itemIncapacidad">
+            <div class="flex-itemIncapacidad">
+                Tipo Incapacidad:
+                {{IncapacidadesForm.tiposIncapacidad}}
+            </div>
+            <div class="flex-itemIncapacidad">
+                Diagnostico:
+                {{IncapacidadesForm.diagnosticosIncapacidad}}
+            </div>
+            <div class="flex-itemIncapacidad">
+                Inicia:
+                {{IncapacidadesForm.desdeFecha}}
+                Termina:
+                {{IncapacidadesForm.hastaFecha}}
+                Dias:
+                {{IncapacidadesForm.numDias}}
+            </div>
+            <div class="flex-itemIncapacidad">
+                Descripcion:
+                {{IncapacidadesForm.descripcion}}
+            </div>    
         </div>
     </form>
-
 
 
 </article>
 <article id="InterConsultas">
 
-
+    <br>
+    <br>
 
     <!-- desde aqui resultados ya de Formulacion del ingreso -->
 
@@ -1744,6 +1761,9 @@
 <article id="NotasEnfermeria">
 
     <!-- desde aqui resultados ya de Antecedentedel ingreso -->
+
+        <br>
+    <br>
 
     <table id="tablaInfoNotasEnfermeria" class=" display table table-striped table-sm fs-6 nowrap">
         <thead>

@@ -719,7 +719,7 @@ $('#tablaFacturacions tbody').on('click', 'tr', function () {
 
    	   if (controlLab == 0)
    	   {
-   	   var tableL = $('#tablaLaboratorios').DataTable({scrollY: '130px', paging:false,   scrollX: true,  scrollCollapse: true,  lengthMenu: [5]});   // accede de nuevo a la DataTable.
+   	   var tableL = $('#tablaLaboratorios').DataTable({scrollY: '130px', paging:false, info:false,  scrollX: true,  scrollCollapse: true,  lengthMenu: [5]});   // accede de nuevo a la DataTable.
    	   controlLab=1;
    	   }
    	   else
@@ -731,7 +731,7 @@ $('#tablaFacturacions tbody').on('click', 'tr', function () {
 	   var IngresoPaciente = document.getElementById("ingresoPaciente1").value;
 
 	   var cantidad = document.getElementById("cantidad").value;
-     	   var observa = document.getElementById("observa").value;
+     	   var observa = document.getElementById("observaLab").value;
            var select = document.getElementById("lab"); /*Obtener el SELECT */
       	   var lab = select.options[select.selectedIndex].value; /* Obtener el valor */
 	   var mipres = document.getElementById("mipresLab").value;

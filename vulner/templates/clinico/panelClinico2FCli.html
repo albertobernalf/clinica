@@ -10,7 +10,6 @@
     <li><a href="#ClinicaCli"> <span class="tab-text"> </span> INGRESOS CLINICOC </a></li>
 	<li><a href="#InterConsulta"> <span class="tab-text"> </span> INTERCONSULTAS</a></li>
 	<li><a href="#Impresionordenesmedicas"> <span class="tab-text"> </span>IMPRESIONES CLINICAS </a> </li>
-	<li><a href="#ConsultaFolios"> <span class="tab-text"> </span> CONSULTA FOLIOS</a></li>
     </ul>
 </div>
 
@@ -137,6 +136,58 @@ function RefrescarPantalla() {
 
 
 <article id="Impresionordenesmedicas">
+<div class="flexbox">
+    <div class="flex-item">
+        <label for="tipoSeleccion">Tipo Impresion:</label>
+        <select id="tipoSeleccion" name="tipoSeleccion">
+            <option value="">-- Selecciona una opción --</option>
+            <option value="Laboratorio">Laboratorio</option>
+            <option value="Radiologia" selected>Radiologia</option>
+            <option value="Terapia">Terapia</option>
+            <option value="ProcedNoQx">Procedimientos No Qx</option>
+            <option value="Control">Ordenes de Control</option>
+            <option value="Incapacidad">Incapacidades</option>
+            <option value="Formulacion">Formulacion</option>
+            <option value="Folios">Folios Clinicos</option>
+        </select>
+    </div>
+    <div class="flex-item">
+    
+        <label for="tiposDocumentosClinicos">Tipo Documento:</label>
+        <select class="mi-selectPanel" id="tiposDocumentosClinicos" name="tiposDocumentosClinicos">
+            {% for tiposDocumento in TiposDocumento %}
+            <option value="{{tiposDocumento.id}}"> {{tiposDocumento.nombre}} </option>
+            {% endfor %}
+        </select>
+        <input type="text" id="documentoImpresion" name="documentoImpresion" placeholder="Documento" value="">
+    
+        <p>Seleccion tipo de Impresion:</p>
+    
+        <label>
+            <input type="radio" name="tipoImpresion" value="folio" checked>
+            Folio 
+        </label>
+            <input type="text" id="desdeFolio" name="desdeFolio" value="0"> 
+            <input type="text" id="hastaFolio" name="hastaFolio" value="0" >
+        <br>
+        <br>
+    
+        <label>
+            <input type="radio" name="tipoImpresion" value="fecha">
+            Fecha
+        </label>
+            <input type="date" id="desdeFecha" name="desdeFecha" value="">
+            <input type="date" id="hastaFecha"  name="hastaFecha" value="" >
+            
+
+            
+        <br><br>
+        <center>
+        <button type="button" id="impresionClinica" name="impresionClinica">Generar</button>
+        </center>
+    
+    </div>
+</div>
 
 </article>
 

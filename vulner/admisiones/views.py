@@ -1772,6 +1772,31 @@ def escogeAcceso(request, Sede, Username, Profesional, Documento, NombreSede, es
 
         context['EspecialidadesMedicosInterConsultas'] = especialidadesMedicosInterConsultas
 
+
+        # Combo TiposDocumentos
+
+
+        miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
+                                       password="123456")
+        curt = miConexiont.cursor()
+        comando = 'SELECT e.id ,e.nombre FROM usuarios_tiposDocumento e ORDER BY e.nombre'
+        
+        print(comando)
+        curt.execute(comando)
+        
+
+        tiposDocumento = []
+        tiposDocumento.append({'id': '', 'nombre': ''})
+
+        for id, nombre in curt.fetchall():
+            tiposDocumento.append({'id': id, 'nombre': nombre})
+
+        miConexiont.close()
+        print(tiposDocumento)
+
+        context['TiposDocumento'] = tiposDocumento
+
+
         # Fin combo EspecialidadesMedicosInterconsultas
 
         print("Voy a renderizar Panel Clinico");
@@ -4259,19 +4284,19 @@ def retornarAdmision(request, Sede, Username, Documento,NombreSede, Profesional)
 
     # Fin combo Medicos
 
-    if (Perfil == 1):
-        return render(request, "menuMedico.html", context)
-    if (Perfil == 2):
-        return render(request, "menuEnfermero.html", context)
-    if (Perfil == 3):
-        return render(request, "menuAuxiliar.html", context)
-    if (Perfil == 4):
-        return render(request, "citasMedicas/menuCitasMedicas.html", context)
-    if (Perfil == 5):
-        return render(request, "facturacion/menuFacturacion.html", context)
-    if (Perfil == 6):
-        print ("Entre por dende ERA")
-        return render(request, "accesoPrincipalCli.html", context)
+    #if (Perfil == 1):
+    #    return render(request, "menuMedico.html", context)
+    #if (Perfil == 2):
+    #    return render(request, "menuEnfermero.html", context)
+    #if (Perfil == 3):
+    #    return render(request, "menuAuxiliar.html", context)
+    #if (Perfil == 4):
+    #    return render(request, "citasMedicas/menuCitasMedicas.html", context)
+    #if (Perfil == 5):
+    #    return render(request, "facturacion/menuFacturacion.html", context)
+    #if (Perfil == 6):
+    #    print ("Entre por dende ERA")
+    #    return render(request, "accesoPrincipalCli.html", context)
 
     return render(request, "accesoPrincipalCli.html", context)
 
