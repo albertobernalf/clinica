@@ -13,16 +13,16 @@
 <div class="marco">
     <ul class="tabs">
 
-        <li><a href="#Liquidacion"><span class="tab-text"> </span>Liquidacion</a></li>
-        <li><a href="#LiquidacionDetalle"><span  class="tab-text"> </span>Detalle</a></li>
-        <li><a href="#Abonos"></span> <span  class="tab-text"> </span>Abonos</a></li>
-        <li><a href="#Traslados"></span> <span  class="tab-text"> </span>Traslados</a></li>	
-        <li><a href="#Facturacion"></span> <span class="tab-text"> </span> Facturacion </a></li>
-        <li><a href="#ReTomeFacturacion"></span> <span  class="tab-text"> </span>Refacturadas</a></li>
-        <li><a href="#FacturacionDetalle"></span> <span class="tab-text"> </span> Detalle Factura </a></li>      
-        <li><a href="#GeneracionJsonXml"></span> <span  class="tab-text"> </span>Json/Xml</a></li>
-        <li><a href="#Anulacion"><span class="tab-text"> </span> Anuladas </a></li>
-        <li><a href="#Refacturar"></span> <span class="tab-text"> </span>  A Refactura </a></li>      
+        <li><a href="#Liquidacion"><span class="tab-text"> </span>LIQUIDACION</a></li>
+        <li><a href="#LiquidacionDetalle"><span  class="tab-text"> </span>DETALLE</a></li>
+        <li><a href="#Abonos"></span> <span  class="tab-text"> </span>ABONOS</a></li>
+        <li><a href="#Traslados"></span> <span  class="tab-text"> </span>TRASLADOS</a></li>	
+        <li><a href="#Facturacion"></span> <span class="tab-text"> </span> FACTURACION </a></li>
+        <li><a href="#ReTomeFacturacion"></span> <span  class="tab-text"> </span>REFACTURACION</a></li>
+        <li><a href="#FacturacionDetalle"></span> <span class="tab-text"> </span> DET.FACTURA </a></li>      
+        <li><a href="#GeneracionJsonXml"></span> <span  class="tab-text"> </span>JSON/XML</a></li>
+        <li><a href="#Anulacion"><span class="tab-text"> </span> ANULACION </a></li>
+        <li><a href="#Refacturar"></span> <span class="tab-text"> </span>  A.REFACTURAR </a></li>      
 
 
     </ul>
@@ -72,9 +72,12 @@
 				<tr>
 					<th>Action</th>
 					<th> Cuenta
-						<img src="{% static 'img/icons8-impresora-50.png' %}" alt="Imprimir" width="20" height="20">
+						<img src="{% static 'img/icons8-impresora-50.png' %}" alt="Imprimir" width="15" height="15">
 					</th>
-					<th>PazYsalvo</th>
+					<th>PazYsalvo
+						<img src="{% static 'img/icons8-impresora-50.png' %}" alt="Imprimir" width="15" height="15">
+
+					</th>
 					<th>id</th>
 
 
@@ -443,6 +446,7 @@
 		<table id="tablaLiquidacionDetalle">
 			<thead>
 				<tr>
+					<th>Editar</th>
 					<th>Cons</th>
 					<th>Fecha</th>
 					<th>NombreExamen</th>
@@ -453,7 +457,7 @@
 					<th>Observaciones</th>
 					<th>TipoRegistro</th>
 					<th>Estado</th>
-					<th>Editar Borrar</th>
+					<th>Borrar</th>
 				</tr>
 			</thead>
 			<tbody>

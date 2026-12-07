@@ -7,7 +7,7 @@
 
 <div class="marco">
     <ul class="tabs">
-    <li><a href="#ClinicaCli"> <span class="tab-text"> </span> INGRESOS CLINICOC </a></li>
+    <li><a href="#ClinicaCli"> <span class="tab-text"> </span> INGRESOS CLINICOS </a></li>
 	<li><a href="#InterConsulta"> <span class="tab-text"> </span> INTERCONSULTAS</a></li>
 	<li><a href="#Impresionordenesmedicas"> <span class="tab-text"> </span>IMPRESIONES CLINICAS </a> </li>
     </ul>
@@ -108,8 +108,14 @@ function RefrescarPantalla() {
 			       <thead>
                                 <tr>
 			       <th>Sel</th>    
-				   <th>Hclinica</th>   
-                   <th>Imp</th>   
+				   <th>Hclinica
+                    <img src="{% static 'app/img/varios/icons8-impresora-50.png' %}" title="Imprimir Historia Clinica" width="15" height="15">
+                   </th>   
+                   <th>Epicrisis
+                    <img src="{% static 'app/img/varios/icons8-impresora-50.png' %}" title="Imprimir Epicrisis" width="15" height="15">
+                    
+
+                   </th>   
 
                                     <th>id </th>
                                     <th>TipoDoc</th>

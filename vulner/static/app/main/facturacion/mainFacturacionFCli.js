@@ -64,7 +64,12 @@ function arrancaLiquidacion(valorTabla,valorData)
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7,8,9] },
+		             {
+            "targets": [0,1,2,3,4,5,6,7,8,9], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
 	    { width: '10%', targets: [2,3] },
 		{    
                     "targets": 10
@@ -99,7 +104,7 @@ function arrancaLiquidacion(valorTabla,valorData)
 
 		{ "render": function ( data, type, row ) {
                         var btn = '';
-                          btn = btn + " <input type='radio'  name='miLiquidacion' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' class='form-check-input editPostLiquidacion' data-pk='"  + row.pk + "'>" + "</input>";
+                          btn = btn + " <input type='radio'  name='miLiquidacion' style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;' class='form-check-input editPostLiquidacion' data-pk='"  + row.pk + "'>" + "</input>";
                        return btn;
                     }
 		},
@@ -107,7 +112,7 @@ function arrancaLiquidacion(valorTabla,valorData)
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirCuenta btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;' class='ImprimirCuenta btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}
@@ -116,7 +121,7 @@ function arrancaLiquidacion(valorTabla,valorData)
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirPazYSalvo btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;'  data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  btn = btn + " <button class='ImprimirPazYSalvo btn-primary ' style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;'  data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}
@@ -239,17 +244,13 @@ autoWidth: false,
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		  { targets: 0,width:'5%'   },
-		  { targets: 1, width:'100%' },
-		  { targets: 2, width:'120px' },
+			{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7,8,9,10,11,12] },
+		  {
+            "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 		 
-		{     "render": function ( data, type, row ) {
-                        var btn = '';
-                         btn = btn + " <button   class='btn btn-primary editPostLiquidacionDetalle' data-pk='" + row.pk + "'>" + "</button>";
-                         btn = btn + " <button   class='btn btn-primary borrarLiquidacionDetalle' data-pk='" + row.pk + "'>" + "</button>";
-                       return btn;
-                    },
-                    "targets": 10
+		{      "targets": 12
                }
             ],
 	 pageLength: 3,
@@ -278,7 +279,13 @@ autoWidth: false,
             },
             columns: [
 
-        { data: "fields.consecutivo"},
+				{     "render": function ( data, type, row ) {
+                        var btn = '';
+                         btn = btn + " <button style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;'  class='btn btn-primary editPostLiquidacionDetalle' data-pk='" + row.pk + "'>" + "</button>";
+                       return btn;
+                    }
+				},
+		        { data: "fields.consecutivo"},
                 { data: "fields.fecha"},
                 { data: "fields.nombreExamen",  "className": "truncate"},
  /* {
@@ -293,6 +300,13 @@ autoWidth: false,
                 { data: "fields.observaciones"},
                 { data: "fields.tipoRegistro"},
 		{ data: "fields.anulado"},
+
+						{     "render": function ( data, type, row ) {
+                        var btn = '';
+                         btn = btn + " <button  style='width:10px;height:10px;accent-color: blue;border-color: blue;background-color: gray;'  class='btn btn-primary borrarLiquidacionDetalle' data-pk='" + row.pk + "'>" + "</button>";
+                       return btn;
+                    }
+				},
                      ]
             }
 
@@ -1169,7 +1183,6 @@ $.ajax({
         responseType: 'blob' // Importante: interpreta la respuesta como binario
     },
     success: function (data) {
-
 
         var blob = new Blob([data], { type: 'application/pdf' });
         var link = window.URL.createObjectURL(blob);

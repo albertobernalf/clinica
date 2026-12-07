@@ -1140,8 +1140,8 @@ class PDFOrdenMedicamentos(FPDF):
                 print(" Logo clinica = ", logoClinica.parametro1)
                 firmas = Parametros.objects.get(nombre='Firmas')                             
                 print(" firmas = ", firmas.parametro1)
-                ordenMedicaLab = Historia.objects.get(id=self.historiaId)
-                print(" ordenMedicaLab = ", ordenMedicaLab.ordenMedicaLab)                
+                ordenMedicaMed = Historia.objects.get(id=self.historiaId)
+                print(" ordenMedicaMed = ", ordenMedicaLab.ordenMedicaMed)                
 
 
         except Exception as e:
@@ -1229,7 +1229,7 @@ class PDFOrdenMedicamentos(FPDF):
 
         self.set_font('Helvetica', 'B', 8)
         self.cell(25,10,'Orden No:',0,0,'L')
-        self.cell(30,10,str(ordenMedicaLab.ordenMedicaLab),0,0,'L')
+        self.cell(30,10,str(ordenMedicaMed.ordenMedicaMed),0,0,'L')
 
 
         self.set_font('Helvetica', 'B', 8)
@@ -2104,20 +2104,29 @@ def ImprimirHistoriaClinica(request):
             if (revisionSistemas != []):
                 pdf.set_font('Times', 'B', 10)
                 pdf.ln(2)
-                pdf.cell(180, 12, 'REVISION POR SISTEMAS', 0, 0, 'L')
+
+                pdf.multi_cell(w=0, h=1, txt='REVISION POR SISTEMAS' , border=0, align='C',fill=False)                                                                
+
                 pdf.set_font('Times', '', 10)
                 pdf.ln(6)
 
             for l in range(0, len(revisionSistemas)):
 
-                sistema =  str(revisionSistemas[0 + l]['sistema'])
-                pdf.multi_cell(w=0, h=5, txt=sistema , border=0, align='J',fill=False)
+                sistema =  str(revisionSistemas[0]['sistema']).capitalize()
 
-                observacion = str(revisionSistemas[0 + l]['observacion'])
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 30
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=sistema, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+                observacion = str(revisionSistemas[0 + l]['observacion']).capitalize()
 
                 if observacion != '' and observacion != 'None' and observacion != None:
-
-                    pdf.multi_cell(w=0, h=5, txt=observacion , border=0, align='J',fill=False)
+                    pdf.multi_cell(w=0, h=3, txt=observacion, border=0)
 
             pdf.ln(1)
 
@@ -2148,18 +2157,31 @@ def ImprimirHistoriaClinica(request):
 
                 pdf.ln(2)
                 pdf.set_font('Times', 'B', 10)
-                pdf.cell(180, 12, 'ANTECEDENTES', 0, 0, 'L')
+                pdf.multi_cell(w=0, h=1, txt='ANTECEDENTES' , border=0, align='C',fill=False)                                                                
+                                
                 pdf.set_font('Times', '', 10)
                 pdf.ln(4)
 
             for l in range(0, len(antecedentes)):
-                pdf.cell(50, 10, 'antecedente ' + str(antecedentes[0 + l]['antecedente']), 0, 0, 'L')
+                antecedente = str(antecedentes[0 + l]['antecedente']).capitalize()                
+
+                pdf.cell(10, 10, 'tipo: ' , 0, 0, 'L')
+                antecedente = str(antecedentes[0 + l]['antecedente']).capitalize()
+                pdf.cell(30, 10, 'antecedente ' + str(antecedentes[0]['antecedente']), 0, 0, 'L')
+
                 descripcion =  str(antecedentes[0 + l]['descripcion'])
 
                 if descripcion != '' or descripcion == None:
-
-                    pdf.multi_cell(w=0, h=10, txt=descripcion , border=0, align='J',fill=False)
-
+                    
+                    # 1. Guardar la posición actual (antes del multi_cell)
+                    x_inicial = pdf.get_x()
+                    y_inicial = pdf.get_y()
+                    # 2. Definir el ancho de la primera celda y escribirla
+                    ancho_celda_1 = 70
+                    pdf.multi_cell(w=ancho_celda_1, h=3, txt=descripcion, border=0)
+                    # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                    pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+                
                 pdf.ln(3)
 
             # Cursor recorre Signos vitales
@@ -2195,29 +2217,33 @@ def ImprimirHistoriaClinica(request):
 
                 pdf.ln(2)
                 pdf.set_font('Times', 'B', 10)
-                pdf.cell(180, 10, 'SIGNOS VITALES', 0, 0, 'L')
+                pdf.multi_cell(w=0, h=1, txt='SIGNOS VITALES' , border=0, align='C',fill=False)                                                                
+
                 pdf.set_font('Times', '', 10)
-                pdf.ln(4)
+                pdf.ln(3)
 
             for l in range(0, len(signosVitales)):
-                pdf.cell(30, 10, 'Fecha ' + str(signosVitales[0 + l]['fecha']), 0, 0, 'L')
-                pdf.cell(30, 10, 'FrecCardiaca: ' + str(signosVitales[0 + l]['frecCardiaca']), 0, 0, 'L')
-                pdf.cell(30, 10, 'FrecRespiratoria ' + str(signosVitales[0 + l]['frecRespiratoria']), 0, 0, 'L')
-                pdf.cell(30, 10, 'TensionADiastolica ' + str(signosVitales[0 + l]['tensionADiastolica']), 0, 0, 'L')
-                pdf.cell(30, 10, 'Tempreatura ' + str(signosVitales[0 + l]['temperatura']), 0, 0, 'L')
-                pdf.cell(30, 10, 'Saturacion ' + str(signosVitales[0 + l]['saturacion']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Fecha ' + str(signosVitales[0]['fecha']), 0, 0, 'L')
+                pdf.cell(35, 10, 'FrecCardiaca: ' + str(signosVitales[0]['frecCardiaca']), 0, 0, 'L')
+                pdf.cell(35, 10, 'FrecRespiratoria ' + str(signosVitales[0]['frecRespiratoria']), 0, 0, 'L')
+                pdf.cell(35, 10, 'TensionADiastolica ' + str(signosVitales[0]['tensionADiastolica']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Tempreatura ' + str(signosVitales[0]['temperatura']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Saturacion ' + str(signosVitales[0]['saturacion']), 0, 0, 'L')
                 pdf.ln(3)
-                pdf.cell(30, 10, 'Glucometria ' + str(signosVitales[0 + l]['glucometria']), 0, 0, 'L')
-                pdf.cell(30, 10, 'Glasgow ' + str(signosVitales[0 + l]['glasgow']), 0, 0, 'L')
-                pdf.cell(30, 10, 'apache ' + str(signosVitales[0 + l]['apache']), 0, 0, 'L')
-                pdf.cell(30, 10, 'pvc ' + str(signosVitales[0 + l]['pvc']), 0, 0, 'L')
-                pdf.cell(30, 10, 'Cuna ' + str(signosVitales[0 + l]['cuna']), 0, 0, 'L')
-                pdf.cell(30, 10, 'Ic ' + str(signosVitales[0 + l]['ic']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Glucometria ' + str(signosVitales[0]['glucometria']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Glasgow ' + str(signosVitales[0]['glasgow']), 0, 0, 'L')
+                pdf.cell(35, 10, 'apache ' + str(signosVitales[0]['apache']), 0, 0, 'L')
+                pdf.cell(35, 10, 'pvc ' + str(signosVitales[0]['pvc']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Cuna ' + str(signosVitales[0]['cuna']), 0, 0, 'L')
+                pdf.cell(35, 10, 'Ic ' + str(signosVitales[0]['ic']), 0, 0, 'L')
                 pdf.ln(3)
-                pdf.cell(30, 10, 'GlasgowOcular ' + str(signosVitales[0 + l]['glasgowOcular']), 0, 0, 'L')
-                pdf.cell(30, 10, 'GlasgowVerbal ' + str(signosVitales[0 + l]['glasgowVerbal']), 0, 0, 'L')
-                pdf.cell(30, 10, 'GlasgowMotora ' + str(signosVitales[0 + l]['glasgowMotora']), 0, 0, 'L')
-                pdf.cell(30, 10, 'Observacion ' + str(signosVitales[0 + l]['observacion']), 0, 0, 'L')
+                pdf.cell(35, 10, 'GlasgowOcular ' + str(signosVitales[0]['glasgowOcular']), 0, 0, 'L')
+                pdf.cell(35, 10, 'GlasgowVerbal ' + str(signosVitales[0]['glasgowVerbal']), 0, 0, 'L')
+                pdf.cell(35, 10, 'GlasgowMotora ' + str(signosVitales[0]['glasgowMotora']), 0, 0, 'L')
+                pdf.ln(3)
+                obs=str(signosVitales[0]['observacion']).capitalize()
+                pdf.cell(15, 10, 'Observacion ', 0, 0, 'L')
+                pdf.multi_cell(w=0, h=3, txt=obs, border=0)
 
                 pdf.ln(3)
 
@@ -2248,17 +2274,18 @@ def ImprimirHistoriaClinica(request):
             if (notasEnfermeria != []):
                 pdf.set_font('Times', 'B', 10)
                 pdf.ln(2)
-                pdf.cell(180, 10, 'NOTAS ENFERMERIA', 0, 0, 'L')
+                pdf.multi_cell(w=0, h=1, txt='NOTAS ENFERMERIA' , border=0, align='C',fill=False)                                                                
+
                 pdf.set_font('Times', '', 10)
                 pdf.ln(4)
 
             for l in range(0, len(notasEnfermeria)):
-                pdf.cell(30, 10, 'Fecha ' + str(notasEnfermeria[0 + l]['fecha']), 0, 0, 'L')
-                nota =  str(notasEnfermeria[0 + l]['nota'])
+                #pdf.cell(30, 10, 'Fecha ' + str(notasEnfermeria[0 + l]['fecha']), 0, 0, 'L')
+                nota =  str(notasEnfermeria[0 + l]['nota']).capitalize()
                 if nota != '' and nota != 'None' and nota != None:
 
-                    pdf.multi_cell(w=0, h=10, txt=nota , border=0, align='J',fill=False)
-                pdf.ln(3)
+                    pdf.multi_cell(w=0, h=3, txt=nota , border=0, align='J',fill=False)
+                pdf.ln(4)
 
             # Cursor recorre Oxigeno
 
@@ -2314,7 +2341,7 @@ def ImprimirHistoriaClinica(request):
 
                 pdf.cell(15, 10, 'Cant: ' + str(laboratorios[0]['cantidad']), 0, 0, 'L')
                 pdf.cell(65, 10, 'Observa: ' + str(laboratorios[0]['observaciones']).capitalize(), 0, 0, 'L')
-                pdf.ln(1)
+                pdf.ln(2)
 
                 ## Aqui cabezote del resultado laboratoiro
 
@@ -2346,39 +2373,50 @@ def ImprimirHistoriaClinica(request):
                     pdf.set_font('Times', 'B', 10)
 
                     if interpretacion1 != '' and interpretacion1 != 'None' and interpretacion1 != None and  interpretacion2 != '' and interpretacion2 != 'None' and interpretacion2 != None:
-
+                            pdf.ln(4)
                             pdf.cell(180, 12, 'RESULTADOS', 0, 0, 'L')
+                            pdf.ln(4)
 
                     pdf.set_font('Times', '', 10)
                     pdf.ln(4)
 
                     for s in range(0, len(resultadosCabezoteLab)):
-                        interpretacion1=str(resultadosCabezoteLab[0 + s]['interpretacion1']).capitalize()
-
 
                         if interpretacion1 != '' and interpretacion1 != 'None' and interpretacion1 != None:
-
-                            pdf.cell(20, 10, 'Interpretacion1:', '', 0, 0, 'L')
-
-                            pdf.multi_cell(w=0, h=3, txt=interpretacion1, border=0, align='J', fill=False)
+                            interpretacion1=str(resultadosCabezoteLab[0 + s]['interpretacion1']).capitalize()                            
                             pdf.ln(1)
-                            pdf.cell(20, 10, 'Fecha: ' + str(resultadosCabezoteLab[0 + s]['fechaInterpretacion1']), 0, 0, 'L')
+                            # 1. Guardar la posición actual (antes del multi_cell)
+                            x_inicial = pdf.get_x()
+                            y_inicial = pdf.get_y()
+                            # 2. Definir el ancho de la primera celda y escribirla
+                            ancho_celda_1 = 70
+                            pdf.multi_cell(w=ancho_celda_1, h=3, txt=interpretacion1, border=0)
+                            # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                            pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+                            pdf.ln(1)
+                            pdf.cell(20, 10, 'Fecha: ' + str(resultadosCabezoteLab[0]['fechaInterpretacion1']), 0, 0, 'L')
                             pdf.ln(3)
-                            pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteLab[0 + s]['medicoInterpreta1']).capitalize(), 0, 0, 'L')
+                            pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteLab[0]['medicoInterpreta1']).capitalize(), 0, 0, 'L')
                             pdf.ln(5)
 
-                        interpretacion2=str(resultadosCabezoteLab[0 + s]['interpretacion2']).capitalize()
 
                         if interpretacion2 != '' and interpretacion2 != 'None' and interpretacion2 != None:
+                            interpretacion2=str(resultadosCabezoteLab[0]['interpretacion2']).capitalize()                            
                             pdf.ln(1)
-                            pdf.cell(20, 10, 'Interprestacion2:', '', 0, 0, 'L')
-                            pdf.multi_cell(w=0, h=3, txt=interpretacion2, border=0, align='J', fill=False)
+                            # 1. Guardar la posición actual (antes del multi_cell)
+                            x_inicial = pdf.get_x()
+                            y_inicial = pdf.get_y()
+                            # 2. Definir el ancho de la primera celda y escribirla
+                            ancho_celda_1 = 70
+                            pdf.multi_cell(w=ancho_celda_1, h=3, txt=interpretacion2, border=0)
+                            # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                            pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
                             pdf.ln(1)
-                            pdf.cell(20, 10, 'Fecha: ' + str(resultadosCabezoteLab[0 + s]['fechaInterpretacion2']), 0, 0, 'L')
+                            pdf.cell(20, 10, 'Fecha: ' + str(resultadosCabezoteLab[0]['fechaInterpretacion2']), 0, 0, 'L')
                             pdf.ln(3)
+                            pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteLab[0]['medicoInterpreta2']).capitalize(), 0, 0, 'L')
+                            pdf.ln(5)
 
-                            pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteLab[0 + s]['medicoInterpreta2']), 0, 0, 'L')
-                            pdf.ln(2)
 
                     ## Fin cabezote
 
@@ -2410,9 +2448,9 @@ def ImprimirHistoriaClinica(request):
                 if (resultadosLab != []):
                     pdf.set_font('Times', 'B', 10)
                     pdf.ln(2)
-                    pdf.cell(180, 10, 'Detalle:', 0, 0, 'L')
+                    pdf.cell(180, 10, 'Resultados en Detalle:', 0, 0, 'L')
                     pdf.set_font('Times', '', 10)
-                    pdf.ln(4)
+                    pdf.ln(5)
 
                 for s in range(0, len(resultadosLab)):
                     pdf.cell(70, 7, 'Rasgo ' + str(resultadosLab[0 + s]['rasgo']), 0, 0, 'L')
@@ -2471,8 +2509,10 @@ def ImprimirHistoriaClinica(request):
                 pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
 
                 pdf.cell(15, 10, 'Cant: ' + str(radiologia[0]['cantidad']), 0, 0, 'L')
-                pdf.multi_cell(0, 10, 'Observa: ' + str(radiologia[0]['observaciones']).capitalize(), 0, 0, 'J')
-
+                obs=str(radiologia[0]['observaciones']).capitalize()
+                pdf.cell(15, 10, 'Observa: ' , 0, 0, 'L')
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=obs, border=0)
+                pdf.ln(4)
 
                 ## Aqui cabezote del resultado Radiologia
 
@@ -2606,15 +2646,26 @@ def ImprimirHistoriaClinica(request):
             if (terapias != []):
                 pdf.set_font('Times', 'B', 10)
                 pdf.ln(1)
-                pdf.cell(180, 12, 'TERAPIAS', 0, 0, 'L')
+                pdf.multi_cell(w=0, h=1, txt='TERAPIAS' , border=0, align='C',fill=False)                                                                
                 pdf.set_font('Times', '', 10)
-                pdf.ln(4)
+                pdf.ln(3)
 
             for l in range(0, len(terapias)):
+                terapia = str(terapias[0 + l]['nombre']).capitalize()
+
                 pdf.cell(20, 10, 'Cups ' + str(terapias[0 + l]['codigoCups']), 0, 0, 'L')
-                pdf.cell(100, 10, 'Nombre: ' + str(terapias[0 + l]['nombre']).capitalize(), 0, 0, 'L')
-                pdf.cell(25, 10, 'Cantidad: ' + str(terapias[0 + l]['cantidad']), 0, 0, 'L')
-                pdf.multi_cell(0, 10, 'Observacion: ' + str(terapias[0 + l]['observaciones']).capitalize(), 0, 0, 'J')
+
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=terapia, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+                pdf.cell(25, 10, 'Cantidad: ' + str(terapias[0]['cantidad']), 0, 0, 'L')
+                pdf.multi_cell(0, 10, 'Observacion: ' + str(terapias[0]['observaciones']).capitalize(), 'J')
 
                 pdf.ln(1)
                 ## Aqui cabezote del resultado Terapias
@@ -2646,9 +2697,10 @@ def ImprimirHistoriaClinica(request):
                     pdf.set_font('Times', 'B', 10)
                     pdf.ln(2)
                     if (len(resultadosCabezoteTer) >0) :
-                        pdf.cell(180, 12, 'Detalle:', 0, 0, 'L')
+                        pdf.cell(180, 12, 'Detalle Resultado:', 0, 0, 'L')
+
                     pdf.set_font('Times', '', 10)
-                    pdf.ln(4)
+                    pdf.ln(2)
 
                 for s in range(0, len(resultadosCabezoteTer)):
                     interpretacion1=str(resultadosCabezoteTer[0 + s]['interpretacion2']).capitalize()
@@ -2656,20 +2708,19 @@ def ImprimirHistoriaClinica(request):
                     if interpretacion1 != '' and interpretacion1 != 'None':
 
                         pdf.multi_cell(w=0, h=3, txt=interpretacion1, border=0, align='J', fill=False)
-                        pdf.ln(3)
+                        pdf.ln(1)
                         pdf.cell(20, 10, 'Fecha: ' + str(resultadosCabezoteTer[0 + s]['fechaInterpretacion1']), 0, 0, 'L')
-                        pdf.ln(3)
-                        pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteTer[0 + s]['medicoInterpreta1']), 0, 0, 'L')
-                        pdf.ln(5)
+                        pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteTer[0 + s]['medicoInterpreta1']).capitalize(), 0, 0, 'L')
+                        pdf.ln(2)
 
 
                     if interpretacion2 != '' and interpretacion2 != 'None':
 
                         interpretacion2=str(resultadosCabezoteTer[0 + s]['interpretacion2']).capitalize()
                         pdf.multi_cell(w=0, h=3, txt=interpretacion2, border=0, align='J', fill=False)
-                        pdf.ln(3)
+                        pdf.ln(1)
                         pdf.cell(20, 10, 'Fecha: ' + str(resultadosCabezoteTer[0 + s]['fechaInterpretacion2']), 0, 0, 'L')
-                        pdf.ln(3)
+                        pdf.ln(2)
 
                         pdf.cell(25, 10, 'Medico: ' + str(resultadosCabezoteTer[0 + s]['medicoInterpreta2']).capitalize(), 0, 0, 'L')
                         pdf.ln(4)
@@ -2746,15 +2797,37 @@ def ImprimirHistoriaClinica(request):
             if (noqX != []):
                 pdf.set_font('Times', 'B', 10)
                 pdf.ln(2)
-                pdf.cell(180, 12, 'PROCEDIMIENTOS NO QX', 0, 0, 'L')
+
+                pdf.multi_cell(w=0, h=1, txt='PROCEDIMIENTOS NO QX' , border=0, align='C',fill=False)                                                                                
+
                 pdf.set_font('Times', '', 10)
                 pdf.ln(4)
 
             for l in range(0, len(noqX)):
+                nombreProc =str(noqX[0 + l]['nombre']).capitalize()
                 pdf.cell(20, 10, 'Cups ' + str(noqX[0 + l]['codigoCups']), 0, 0, 'L')
-                pdf.cell(100, 10, 'Nombre: ' + str(noqX[0 + l]['nombre']).capitalize(), 0, 0, 'L')
-                pdf.cell(25, 10, 'Cantidad: ' + str(noqX[0 + l]['cantidad']), 0, 0, 'L')
-                pdf.cell(25, 10, 'Observacion: ' + str(noqX[0 + l]['observaciones']).capitalize(), 0, 0, 'L')
+
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=nombreProc, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+                pdf.cell(25, 10, 'Cantidad: ' + str(noqX[0]['cantidad']), 0, 0, 'L')
+                pdf.cell(25, 10, 'Observacion: ' , 0, 0, 'L')
+                obs = str(noqX[0]['observaciones']).capitalize()
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=obs, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
                 pdf.ln(3)
 
                 print ("noQx = ",noqX )
@@ -2849,23 +2922,52 @@ def ImprimirHistoriaClinica(request):
             if (interConsultas != []):
                 pdf.set_font('Times', 'B', 10)
                 pdf.ln(2)
-                pdf.cell(180, 12, 'INTERCONSULTAS', 0, 0, 'L')
+                pdf.multi_cell(w=0, h=1, txt='INTERCONSULTAS' , border=0, align='C',fill=False)                                                                                
                 pdf.set_font('Times', '', 10)
                 pdf.ln(5)
 
             for x in range(0, len(interConsultas)):
-                pdf.cell(50, 10, 'Consulta ' + str(interConsultas[0]['especialidadConsulta']).capitalize(), 0, 0, 'L')
-                pdf.cell(50, 10, '  ' + str(interConsultas[0]['plantaConsulta']).capitalize(), 0, 0, 'L')
-                pdf.cell(50, 10, 'Diagnostico: ' + str(interConsultas[0]['diagnostico']).capitalize(), 0, 0, 'L')
+                pdf.cell(50, 1, 'Consulta ' + str(interConsultas[0]['especialidadConsulta']).capitalize(), 0, 0, 'L')
+                pdf.cell(50, 1, '  ' + str(interConsultas[0]['plantaConsulta']).capitalize(), 0, 0, 'L')
+                pdf.cell(15, 1, 'Diagnostico: ', 0, 0, 'L')
+                diag = str(interConsultas[0]['diagnostico']).capitalize()
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=diag, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)             
+                
+                pdf.cell(50, 10, 'Descripcion : ', 0, 0, 'L')
                 descripcionConsulta=str(interConsultas[0]['descripcionConsulta']).capitalize()
-                pdf.multi_cell(w=0, h=10, txt=descripcionConsulta, border=0, align='J', fill=False)
-                pdf.cell(50, 10, 'Consultado: ' + str(interConsultas[0]['especialidadConsultada']).capitalize(), 0, 0, 'L')
+
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=descripcionConsulta, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+                pdf.cell(50, 10, 'Espec.Consultada : ', 0, 0, 'L')
+                pdf.cell(50, 10, str(interConsultas[0]['especialidadConsultada']).capitalize(), 0, 0, 'L')
                 pdf.cell(50, 10, '   ' + str(interConsultas[0]['plantaConsultada']).capitalize(), 0, 0, 'L')
-                respuestaConsulta=str(interConsultas[0]['respuestaConsulta']).capitalize()
-                pdf.multi_cell(w=0, h=10, txt=respuestaConsulta, border=0, align='J', fill=False)
-
-
                 pdf.ln(1)
+                pdf.cell(50, 10, 'Respuesta : ', 0, 0, 'L')
+                respuestaConsulta=str(interConsultas[0]['respuestaConsulta']).capitalize()
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=respuestaConsulta, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+
+                pdf.ln(3)
 
             # Cursor recorre Medicamentos
             print ("ya imprimi INTERCONSULTAS")
@@ -2998,7 +3100,7 @@ def ImprimirHistoriaClinica(request):
                 pdf.cell(50, 10, 'DIAGNOSTICO POSTQX', 0, 0, 'L')
                 pdf.set_font('Times', '', 10)
                 pdf.cell(80, 10, str(cirugia[0]['dxPostQx_id']), 0, 0, 'L')
-                pdf.ln(2)
+                pdf.ln(3)
                 pdf.set_font('Times', 'B', 10)
                 pdf.cell(40, 10, 'COMPLICACIONES', 0, 0, 'L')
                 pdf.set_font('Times', '', 10)
@@ -3047,23 +3149,33 @@ def ImprimirHistoriaClinica(request):
                 pdf.set_font('Times', 'B', 10)
                 pdf.ln(2)
                 print("que pasa")
+
                 if (len(incapacidades) >0):
-                    pdf.cell(180, 10, 'INCAPACIDAD MEDICA', 0, 0, 'C')
+                    pdf.multi_cell(w=0, h=1, txt='INCAPACIDAD MEDICA' , border=0, align='C',fill=False)                                                                
 
                 pdf.set_font('Times', '', 10)
-                pdf.ln(6)
+                pdf.ln(4)
 
-            print ("antes el fopr")
+            print ("antes el for INCAPACIDADES")
 
             for z in range(0, len(incapacidades)):
+                diag = str(incapacidades[0]['diagnostico']).capitalize()
                 pdf.cell(50, 10, 'Tipo: ' + str(incapacidades[0]['tipo']), 0, 0, 'L')
-                pdf.cell(100, 10, 'Diagnostico: ' + str(incapacidades[0]['diagnostico']).capitalize(), 0, 0, 'L')
+
+                # 1. Guardar la posición actual (antes del multi_cell)
+                x_inicial = pdf.get_x()
+                y_inicial = pdf.get_y()
+                # 2. Definir el ancho de la primera celda y escribirla
+                ancho_celda_1 = 70
+                pdf.multi_cell(w=ancho_celda_1, h=3, txt=diag, border=0)
+                # 3. Restaurar Y a la altura inicial, y mover X hacia la derecha
+                pdf.set_xy(x_inicial + ancho_celda_1, y_inicial)
+                pdf.cell(30, 10, 'Desde: ' + str(incapacidades[0]['desdeFecha']), 0, 0, 'L')
+                pdf.cell(30, 10, 'Hasta ' + str(incapacidades[0]['hastaFecha']), 0, 0, 'L')
+                pdf.cell(30, 10, 'Dias: ' + str(incapacidades[0]['dias']), 0, 0, 'L')
                 pdf.ln(3)
-                pdf.cell(25, 10, 'Desde: ' + str(incapacidades[0]['desdeFecha']), 0, 0, 'L')
-                pdf.cell(25, 10, 'Hasta ' + str(incapacidades[0]['hastaFecha']), 0, 0, 'L')
-                pdf.cell(20, 10, 'Dias: ' + str(incapacidades[0]['dias']), 0, 0, 'L')
                 descripcion=str(incapacidades[0]['descripcion']).capitalize()
-                pdf.multi_cell(w=0, h=10, txt=descripcion, border=0, align='J', fill=False)
+                pdf.multi_cell(w=0, h=3, txt=descripcion, border=0, align='J', fill=False)
 
             pdf.ln(1)
 
@@ -3209,7 +3321,7 @@ def ImprimirHistoriaClinica(request):
 
         return FileResponse(
             buff,
-            as_attachment=True,  # Cambiar a False para verlo en navegador
+            as_attachment=False,  # Cambiar a False para verlo en navegador
             filename=archivo,
             content_type='application/pdf'
         )

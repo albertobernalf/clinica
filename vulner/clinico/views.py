@@ -54,7 +54,7 @@ import json
 import datetime
 import cgi
 #from clinico import viewsReportes
-from clinico.viewsReportes import ImprimirOrdenLaboratorio, ImprimirOrdenIncapacidad, ImprimirOrdenRadiologia, ImprimirOrdenTerapia, ImprimirOrdenMedicamentos, ImprimirOrdenDeControl, ImprimirOrdenProcNoQx
+from clinico.viewsReportes import ImprimirOrdenLaboratorio, ImprimirOrdenIncapacidad, ImprimirOrdenRadiologia, ImprimirOrdenTerapia, ImprimirOrdenMedicamentos, ImprimirOrdenDeControl, ImprimirOrdenProcNoQx, ImprimirHistoriaClinica
 from django.db import transaction
 import traceback
 from django.db import transaction, IntegrityError
@@ -2894,6 +2894,7 @@ def crearHistoriaClinica(request):
                             archivos_blob.append({
                                 'nombre': nombre,
                                'contenido': contenido_base64,
+                               'as_attachment' :False,
                                 'tipo': f'image/{ext}' if ext in ['jpg', 'png'] else 'application/pdf'
                             })
 
@@ -4883,6 +4884,13 @@ def ImpresionClinica(request):
         if (tipoSeleccion=='Formulacion'):
             print ("Formulacion..")
             ImprimirOrdenMedicamentos(ingresoId2, historiaId, convenio, tipoAdmision)
+
+        if (tipoSeleccion=='Folios'):
+            print ("Folios..")
+            flag=2
+            ImprimirHistoriaClinica(ingresoId2, flag, desdeFolio, hastaFolio)
+            print ("Regrese Folios..")
+
 
 
     return JsonResponse(json.dumps(rangoHistoriaId), safe=False)
