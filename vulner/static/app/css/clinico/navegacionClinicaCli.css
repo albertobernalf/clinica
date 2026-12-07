@@ -579,6 +579,10 @@ input
   width: 100%;
   direction: ltr;
   margin: 15px;
+  gap: 10px;
+  border-radius: 10px;
+  width: 90%;
+  margin: 15px;
   /* padding: 10px;*/
 
 }
@@ -586,7 +590,7 @@ input
 .flexboxCirugia
 {
   display: flex;
-  flex-flow: column;  
+  flex-flow: row;  
   height: 450px;
 
   
@@ -601,6 +605,8 @@ input
   width: 80%;
   direction: ltr;
   margin: 15px;
+  gap: 10px;
+  border-radius: 10px;
   /* padding: 10px;*/
 
 }
@@ -623,6 +629,97 @@ input
   width: 80%;
   direction: ltr;
   margin: 15px;
+  border-radius: 10px;
+  gap: 20px;
+
   /* padding: 10px;*/
 
 }
+
+/* Estilos de animacion de aqui en adelkante */
+
+    /* Estilos generales de la página */
+
+.contenedor {
+      text-align: center;
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Estilos del botón */
+.btn-carga {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      /* padding: 14px 28px; */
+      padding: 7px 14px; 
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: background-color 0.3s ease;
+    }
+
+.btn-carga:hover:not(:disabled) {
+      background-color: #0056b3;
+    }
+
+    /* Estilo cuando el botón está deshabilitado (cargando) */
+.btn-carga:disabled {
+      background-color: #6c757d;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    /* El círculo giratorio (Spinner) */
+.spinner {
+    /*  width: 18px; */
+    /*  height: 18px; */
+      width: 70px; 
+      height: 70px;
+
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: girar 0.8s linear infinite;
+      display: none; /* Oculto por defecto */
+    }
+
+    /* Clase activa para mostrar el spinner */
+.btn-carga.cargando .spinner {
+      display: inline-block;
+    }
+
+    /* Animación de rotación */
+@keyframes girar {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Texto con puntos suspensivos animados (Opcional) */
+.puntos::after {
+      content: '';
+      animation: puntosAnimados 1.5s infinite;
+    }
+
+@keyframes puntosAnimados {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+      100% { content: ''; }
+    }
+  
+  
+
+
+
+
+/* fin animacion de navegacion */

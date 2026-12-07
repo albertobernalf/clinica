@@ -6,14 +6,12 @@
 <!-- Custom css -->
 <link rel="stylesheet" type="text/css" href={% static 'app/css/clinico/navegacionClinicaCli.css' %}>
 
-<script src={% static 'app/js/clinico/navegacionClinicaCli.js' %} defer>         </script>
-<script src={% static 'app/js/clinico/navegacionClinicaInfoCli.js' %} defer>         </script>
+<script type="application/javascript" src={% static 'app/js/clinico/navegacionClinicaCli.js' %} defer>         </script>
+<script type="application/javascript" src={% static 'app/js/clinico/navegacionClinicaInfoCli.js' %} defer>         </script>
 <script type="application/javascript" src={% static 'app/main/clinico/mainModalSalirCli.js' defer %}> </script>     
 <script type="application/javascript" src={% static 'app/js/clinico/navegacionTabsClinicaCli.js' %} defer> </script>
 
-
 <div class="marco">
-
     <!--   <div class="wrap">  -->
     <ul class="tabs">
 
@@ -1099,9 +1097,6 @@
     </article>
 <article id="Clinica">
     <br>
-        
-
-
 
     {% csrf_token %}
     <div class="flexboxClinica">
@@ -1592,7 +1587,7 @@
     
     <form method="POST" id="formIncapacidades">
     
-        <div class="flex-itemIncapacidad">
+        <div class="flexboxIncapacidad">
             <div class="flex-itemIncapacidad">
                 Tipo Incapacidad:
                 {{IncapacidadesForm.tiposIncapacidad}}
@@ -1608,11 +1603,9 @@
                 {{IncapacidadesForm.hastaFecha}}
                 Dias:
                 {{IncapacidadesForm.numDias}}
-            </div>
-            <div class="flex-itemIncapacidad">
-                Descripcion:
+                 Descripcion:
                 {{IncapacidadesForm.descripcion}}
-            </div>    
+            </div>
         </div>
     </form>
 
@@ -1859,6 +1852,19 @@
     <p class="centraParra">
     <h3>GuardarFolio</h3>
     </p>
+
+
+    <div class="contenedor">
+    <h2>Simulación de envío</h2>
+    <p>Haz clic en el botón para ver el estado de carga.</p>
+    
+    <!-- Botón interactivo -->
+   <button id="miBoton" class="btn-carga" onclick="iniciarProceso()">
+      <span class="spinner"></span>
+      <span id="textoBoton">Enviar datos</span>
+    </button>
+  </div>
+
 
 
     <form class="form-inline" action="" method="POST" id="formHistoriaClinica">

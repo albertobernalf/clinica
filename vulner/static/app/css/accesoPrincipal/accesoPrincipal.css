@@ -1,11 +1,20 @@
+/* Selector universal */
+* {
+  box-sizing: border-box; /* Hace que el padding y border se incluyan dentro del ancho y alto total */
+  margin: 0;
+  padding: 0;
+}
+
 body {
   background-color: #f4f4f4; /* Color de fondo gris claro */
   color: #333333;            /* Color principal del texto */
   font-family: 'Arial', sans-serif; /* Tipo de letra */
   font-size: 16px;           /* Tamaño de fuente base */
   line-height: 1.5;          /* Espaciado entre líneas */
-  margin: 0          /* Elimina los márgenes por defecto del navegador */
+  margin: 0;          /* Elimina los márgenes por defecto del navegador */
   padding: 20px;             /* Espacio interno */
+ width: 100%;
+  min-height: 100vh; /* Ocupa al menos el 100% de la altura visible de la pantalla */
 }
 
 .contenedor{
