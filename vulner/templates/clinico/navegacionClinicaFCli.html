@@ -1860,8 +1860,7 @@
     
     <!-- Botón interactivo -->
    <button id="miBoton" class="btn-carga" onclick="iniciarProceso()">
-      <span class="spinner"></span>
-      <span id="textoBoton">Enviar datos</span>
+      
     </button>
   </div>
 
@@ -1899,9 +1898,17 @@
         <input type="hidden" id="permisosDetalle" name="permisosDetalle" value="{{PermisosDetalle}}">
         <input type="hidden" id="escogeModulo" name="escogeModulo" value="{{EscogeModulo}}">
         <center>
-            <input type="submit" id="btnCrearFolio" name="btnCrearFolio" value="Registrar Folio"> </input>
-        </center>
+        
+              <!--  <button class="btn btn-primary"> -->
+                  <!--  <span class="spinner-border spinner-border-sm"></span> -->
 
+                </button>
+            <div class="contenedor">
+                <span class="spinner"></span>
+                <span id="textoBoton">Enviar datos</span>                
+                <input type="submit" class="btn-carga" id="btnCrearFolio" name="btnCrearFolio" value="Registrar Folio"> </input>
+            </div>
+        </center>
 
 
     </form>

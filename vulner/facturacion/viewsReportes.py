@@ -22,7 +22,8 @@ from datetime import datetime
 from clinico.models import Historia, HistoriaExamenes, Examenes, TiposExamen, EspecialidadesMedicos, Medicos, Especialidades, TiposFolio, CausasExterna, EstadoExamenes, HistorialAntecedentes, HistorialDiagnosticos, HistorialInterconsultas, EstadosInterconsulta, HistorialIncapacidades,  HistoriaSignosVitales, HistoriaRevisionSistemas, HistoriaMedicamentos, Regimenes
 from sitios.models import Dependencias, SedesClinica
 from planta.models import Planta
-from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Conceptos
+from facturacion.models import Liquidacion, LiquidacionDetalle, Suministros, TiposSuministro, Conceptos, Empresas
+from basicas.models import Parametros
 #from contratacion.models import Procedimientos
 from usuarios.models import Usuarios, TiposDocumento
 from cartera.models  import Pagos
@@ -60,6 +61,7 @@ from django.http import FileResponse
 from io import BytesIO
 import io
 from django.http import FileResponse
+from django.db import transaction
 
 
 
@@ -861,7 +863,8 @@ def ImprimirFactura(request):
 
        return FileResponse(
            buff,
-           as_attachment=True,  # Cambiar a False para verlo en navegador
+           as_attachment=False,
+           #as_attachment=True,  # Cambiar a False para verlo en navegador
            filename=archivo,
            content_type='application/pdf'
        )
@@ -1085,7 +1088,7 @@ def ImprimirLiquidacion(request):
 
             for cups, homologado, descripcion, cantidad, valorUnitario, valorTotal in cury.fetchall():
                 detalleFacturacion.append(
-                    {'cups': cups, 'homologado': homologado,'descripcion':descripcion, 'cantidad':cantidad,'valorUnitario':valorUnitario, 'valorTotal':valorTotal })
+                    {'cups': cups, 'homologado': homologado,'descripcion':str(descripcion).capitalize(), 'cantidad':cantidad,'valorUnitario':valorUnitario, 'valorTotal':valorTotal })
 
                 print ("voy a imprimir concepto =" , id)
 
@@ -1102,11 +1105,11 @@ def ImprimirLiquidacion(request):
                 #pdf.multi_cell(w=100, h=10, txt=str(descripcion),  align='J')
 
                 if (len(descripcion) < 65):
-                     pdf.cell(120, 10, str(descripcion), 0, 0, 'L')
+                     pdf.cell(120, 10, str(descripcion).capitalize(), 0, 0, 'L')
                 else:
                     x = pdf.get_x()
                     y = pdf.get_y()
-                    pdf.multi_cell(w=120, h=3, txt=str(descripcion), align='L' )
+                    pdf.multi_cell(w=120, h=3, txt=str(descripcion).capitalize(), align='L' )
                     pdf.set_xy(x + 120, y)
 
                 pdf.cell(15, 10 , str(cantidad), 0, 0, 'L')
@@ -1149,7 +1152,7 @@ def ImprimirLiquidacion(request):
                         homologado = ''
 
                     pdf.cell(15, 10 , str(homologado), 0, 0, 'L')
-                    pdf.cell(85, 10 , str(descripcion), 0, 0, 'L')
+                    pdf.cell(85, 10 , str(descripcion).capitalize(), 0, 0, 'L')
                     pdf.cell(30, 10 , str(cantidad), 0, 0, 'L')
                     pdf.cell(30, 10 , str(valorUnitario), 0, 0, 'L')
                     pdf.cell(30, 10 , str(valorTotal), 0, 0, 'L')
@@ -1220,7 +1223,7 @@ def ImprimirLiquidacion(request):
                         homologado = ''
 
                     pdf.cell(15, 10, str(homologado), 0, 0, 'L')
-                    pdf.cell(85, 10, str(descripcion), 0, 0, 'L')
+                    pdf.cell(85, 10, str(descripcion).capitalize(), 0, 0, 'L')
                     pdf.cell(30, 10, str(cantidad), 0, 0, 'L')
                     pdf.cell(30, 10, str(valorUnitario), 0, 0, 'L')
                     pdf.cell(30, 10, str(valorTotal), 0, 0, 'L')
@@ -1385,7 +1388,8 @@ def ImprimirLiquidacion(request):
 
         return FileResponse(
             buff,
-            as_attachment=True,  # Cambiar a False para verlo en navegador
+            as_attachment=False,
+            #as_attachment=True,  # Cambiar a False para verlo en navegador
             filename=archivo,
             content_type='application/pdf'
         )
@@ -1435,11 +1439,30 @@ def ImprimirPazYSalvo(request):
     pacienteId = Usuarios.objects.get(id=documentoId)
     print("documentoPaciente = ", pacienteId.documento)
 
+    try:
+        with transaction.atomic():
+            instalacion = Empresas.objects.get(instalacion='S')               
+            print(" Empresa instalacion = ", instalacion.nombre)
+            print(" Empresa instalacion = ", instalacion.id)
+            logoClinica = Parametros.objects.get(nombre='logoClinica')               
+            print(" Logo clinica = ", logoClinica.parametro1)
+            firmas = Parametros.objects.get(nombre='Firmas')                             
+            print(" firmas = ", firmas.parametro1)
+
+    except Exception as e:
+        # Aquí ya se hizo rollback automáticamente
+        print("Se hizo rollback INGRESO por:", e)
+
+    finally:
+        print("Finally")        
+
+
+
     miConexiont = psycopg2.connect(host="192.168.133.128", database="vulner7Particionado", port="5432", user="postgres",
                                    password="123456")
     curt = miConexiont.cursor()
 
-    comando = 'SELECT tipo.abreviatura abrev, usu.documento documento, usu.nombre nombre, ing."fechaIngreso", ing."fechaSalida" fechaSalida,	conv.nombre asegurador, regimen.nombre regimen, tiposCotizante.nombre tiposCotizante, tiposUsuario.nombre tiposUsuario, ' + "'" + str('Paciente') + "'" + ' parentesco  FROM admisiones_ingresos ing INNER JOIN usuarios_usuarios usu ON (usu.id=ing.documento_id) INNER JOIN usuarios_tiposdocumento tipo ON (tipo.id = usu."tipoDoc_id")  LEFT JOIN clinico_regimenes regimen ON (regimen.id=ing.regimen_id) LEFT JOIN clinico_tiposcotizante tiposCotizante ON (tiposCotizante.id=ing."tiposCotizante_id") LEFT JOIN usuarios_tiposusuario tiposUsuario ON (tiposUsuario.id = usu."tiposUsuario_id") LEFT JOIN contratacion_convenios conv on (conv.id=1) WHERE ing.id= ' + "'" + str(numeroIngreso)  +"'"
+    comando = 'SELECT tipo.abreviatura abrev, usu.documento documento, usu.nombre nombre, to_char(ing."fechaIngreso",' + "'YYYY-MM-DD')" + ' fechaIngreso, ing."fechaSalida" fechaSalida,	conv.nombre asegurador, regimen.nombre regimen, tiposCotizante.nombre tiposCotizante, tiposUsuario.nombre tiposUsuario, ' + "'" + str('Paciente') + "'" + ' parentesco  FROM admisiones_ingresos ing INNER JOIN usuarios_usuarios usu ON (usu.id=ing.documento_id) INNER JOIN usuarios_tiposdocumento tipo ON (tipo.id = usu."tipoDoc_id")  LEFT JOIN clinico_regimenes regimen ON (regimen.id=ing.regimen_id) LEFT JOIN clinico_tiposcotizante tiposCotizante ON (tiposCotizante.id=ing."tiposCotizante_id") LEFT JOIN usuarios_tiposusuario tiposUsuario ON (tiposUsuario.id = usu."tiposUsuario_id") LEFT JOIN contratacion_convenios conv on (conv.id=1) WHERE ing.id= ' + "'" + str(numeroIngreso)  +"'"
     print(comando)
 
     curt.execute(comando)
@@ -1455,7 +1478,7 @@ def ImprimirPazYSalvo(request):
              'tiposCotizante': tiposCotizante, 'tiposUsuario': tiposUsuario,'parentesco':parentesco})
 
     miConexiont.close()
-    print("oazYSalvo = ", pazYSalvo)
+    print("PazYSalvo = ", pazYSalvo)
 
     pdf = PDFPazYSalvo(tipoDocId, documentoId, consec, ingresoId1)
     pdf.alias_nb_pages()
@@ -1467,83 +1490,103 @@ def ImprimirPazYSalvo(request):
     # Define el ancho de línea
     pdf.set_line_width(0.4)
     # Dibuja el borde
-    pdf.rect(7.0, 15.0, 190.0, 47.0)  # Coordenadas x, y, ancho, alto
+
+    pdf.image(logoClinica.parametro1, 10 ,1, 25, 25)
+    pdf.set_font('Helvetica', 'B', 15)
+    print ("aqui toy011")
+    pdf.cell(200, 1, 'PAZ Y SALVO ADMINISTRATIVO:', 0, 0, 'C')
+    print ("aqui toy01111")
+
+    
+    pdf.rect(7.0, 25.0, 190.0, 43.0)  # Coordenadas x, y, ancho, alto
 
     print ("aqui toy01")
 
-    pdf.set_font('Helvetica', 'B', 8)
-    print ("aqui toy011")
-    pdf.cell(200, 10, 'PAZ Y SALVO ADMINISTRATIVO:', 0, 0, 'C')
-    print ("aqui toy01111")
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.ln(3)
-    pdf.cell(200, 10, str(pazYSalvo[0]['nombre']), 0, 0, 'C')
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.ln(5)
+    pdf.cell(200, 15, str(pazYSalvo[0]['nombre']).capitalize(), 0, 0, 'C')
     print ("aqui toy02")
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', '', 10)
     pdf.ln(6)
     pdf.set_font('Helvetica', 'B', 8)
     pdf.cell(30, 10, 'Identificacion:', 0, 0, 'L')
     print("aqui toy10")
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(30, 10, str(pazYSalvo[0]['abrev']), 0, 0, 'L')
+    pdf.set_font('Helvetica', '', 10)
+    pdf.cell(15, 10, str(pazYSalvo[0]['abrev']), 0, 0, 'L')
     pdf.cell(30, 10, str(pazYSalvo[0]['documento']), 0, 0, 'L')
     print ("aqui toy12")
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(30, 10, 'Admision:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(20, 10, 'Admision:', 0, 0, 'L')
+    pdf.set_font('Helvetica', '', 10)
     pdf.cell(30, 10, str(numeroIngreso), 0, 0, 'L')
     print("aqui toy12")
     pdf.ln(3)
-    pdf.set_font('Helvetica', 'B', 8)
+    pdf.set_font('Helvetica', 'B', 10)
     pdf.cell(30, 10, 'Asegurador:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(30, 10, str(pazYSalvo[0]['asegurador']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(30, 10, 'Regimen:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', '', 10)
+    pdf.cell(45, 10, str(pazYSalvo[0]['asegurador']).capitalize(), 0, 0, 'L')
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(20, 10, 'Regimen:', 0, 0, 'L')
+    pdf.set_font('Helvetica', '', 10)
     pdf.cell(30, 10, str(pazYSalvo[0]['regimen']), 0, 0, 'L')
     pdf.ln(3)
     print("aqui toy20")
-    pdf.set_font('Helvetica', 'B', 8)
+    pdf.set_font('Helvetica', 'B', 10)
     pdf.cell(30, 10, 'Usuario:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(30, 10, str(pazYSalvo[0]['tiposCotizante']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
+    pdf.set_font('Helvetica', '', 10)
+    pdf.cell(45, 10, str(pazYSalvo[0]['tiposCotizante']).capitalize(), 0, 0, 'L')
+    pdf.set_font('Helvetica', 'B', 10)
     pdf.cell(30, 10, 'Nivel:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', '', 10)
     #pdf.cell(30, 10, str(pazYSalvo[0]['nivel']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(30, 10, 'poblacion Esp:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(30, 10, 'Poblacion:', 0, 0, 'L')
+    pdf.set_font('Helvetica', '', 10)
     pdf.cell(30, 10, str(pazYSalvo[0]['tiposUsuario']), 0, 0, 'L')
     pdf.ln(3)
     print("aqui toy31")
-    pdf.set_font('Helvetica', 'B', 8)
+    pdf.set_font('Helvetica', 'B', 10)
     pdf.cell(30, 10, 'Fecha de ingreso:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(60, 10, str(pazYSalvo[0]['fechaIngreso']), 0, 0, 'L')
-    pdf.set_font('Helvetica', 'B', 8)
+    pdf.set_font('Helvetica', '', 10)
+    pdf.cell(45, 10, str(pazYSalvo[0]['fechaIngreso']), 0, 0, 'L')
+    pdf.set_font('Helvetica', 'B', 10)
     pdf.cell(40, 10, 'Fecha de Egreso:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', '', 10)
     print("aqui toy311")
     #pdf.cell(30, 10, str(pazYSalvo[0]['fechaSalida']), 0, 0, 'L')
     print("aqui to312")
     pdf.ln(15)
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(30, 10, 'Nombre Completo:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(35, 10, 'Nombre Completo:', 0, 0, 'R')
+    pdf.set_font('Helvetica', '', 10)
     pdf.cell(30, 10, str(pazYSalvo[0]['nombre']), 0, 0, 'L')
-    pdf.ln(3)
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(30, 10, 'Identificacion:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
-    pdf.cell(30, 10, str(pazYSalvo[0]['abrev']), 0, 0, 'L')
+    pdf.ln(4)
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(35, 10, 'Identificacion:', 0, 0, 'R')
+    pdf.set_font('Helvetica', '', 10)
+    pdf.cell(15, 10, str(pazYSalvo[0]['abrev']), 0, 0, 'L')
     pdf.cell(30, 10, str(pazYSalvo[0]['documento']), 0, 0, 'L')
+
+    print ("voy a revizar la firma")
+    rutaFirma = firmas.parametro1 + documento + '.png'
+    print ("rutaFirma = ", rutaFirma)
+    pdf.image(rutaFirma, 110, 45, 20, 13)
+
+    print ("voy a revizar la firma")
+    rutaFirma = firmas.parametro1 + documento + '_huella.png'
+    print ("rutaHuella = ", rutaFirma)
+    pdf.image(rutaFirma, 160, 45, 20, 13)
+
+
+    pdf.ln(1)
+    pdf.cell(100, 10, '', 0, 0, 'L')    
+    pdf.cell(45, 10, 'Firma:', 0, 0, 'L')    
+    pdf.cell(50, 10, 'Huella:', 0, 0, 'L')    
     pdf.ln(3)
 
-    pdf.set_font('Helvetica', 'B', 8)
-    pdf.cell(30, 10, 'Parentesco:', 0, 0, 'L')
-    pdf.set_font('Helvetica', '', 8)
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(35, 10, 'Parentesco:', 0, 0, 'R')
+    pdf.set_font('Helvetica', '', 10)
     pdf.cell(30, 10, str(pazYSalvo[0]['parentesco']), 0, 0, 'L')
 
     pdf.ln(10)
@@ -1552,8 +1595,24 @@ def ImprimirPazYSalvo(request):
     pdf.multi_cell(w=180, h=3, txt=str(texto), align='C')
     print("ya imprimi el footer")
 
+        ## Leo ruta Parametrizacion Impresion facturas
 
-    carpeta = 'C:\\EntornosPython\\Pos7Particionado\\vulner\\JSONCLINICA\\HistoriasClinicas\\'
+    try:
+            
+            rutaFacturas = Parametros.objects.get(nombre='Ruta Facturas')
+
+
+            print(f"Ruta Facturas '{rutaFacturas.parametro1}' para almacenar las Facturas.")
+
+    except OSError as e:
+
+            print(f"Error al leer la Ruta de la Factura: {e}")
+
+    finally:
+        print ("ok")       
+
+
+    carpeta = rutaFacturas.parametro1
     print("carpeta = ", carpeta)
 
     archivo = carpeta + '' + str(pacienteId.documento) + '_' + 'PazYsalvo.pdf'

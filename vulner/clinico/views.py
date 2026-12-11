@@ -4862,38 +4862,78 @@ def ImpresionClinica(request):
         
         if (tipoSeleccion=='Laboratorio'):
             print ("Laboratorio..")
-            ImprimirOrdenLaboratorio(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenLaboratorio(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tipoSeleccion=='Radiologia'):
             print ("Radiologia..")
-            ImprimirOrdenRadiologia(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenRadiologia(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tipoSeleccion=='Terapia'):
             print ("Terapia..")
-            ImprimirOrdenTerapia(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenTerapia(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tiposDocumentosClinicos=='ProcedNoQx'):
-            ImprimirOrdenProcedNoQx(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenProcedNoQx(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tipoSeleccion=='Control'):
-            ImprimirOrdenDeControl(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenDeControl(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tipoSeleccion=='Incapacidad'):
-            ImprimirOrdenIncapacidad(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenIncapacidad(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tipoSeleccion=='Formulacion'):
             print ("Formulacion..")
-            ImprimirOrdenMedicamentos(ingresoId2, historiaId, convenio, tipoAdmision)
+            archivo = ImprimirOrdenMedicamentos(ingresoId2, historiaId, convenio, tipoAdmision)
 
         if (tipoSeleccion=='Folios'):
             print ("Folios..")
             flag=2
-            ImprimirHistoriaClinica(ingresoId2, flag, desdeFolio, hastaFolio)
+            archivo = ImprimirHistoriaClinica(ingresoId2, flag, desdeFolio, hastaFolio)
             print ("Regrese Folios..")
 
 
 
-    return JsonResponse(json.dumps(rangoHistoriaId), safe=False)
+        try:
+            # Intenta abrir el archivo directamente
+            #pdf.output(archivo, "F")
+            print("archivo LISTO =", archivo)
+            #webbrowser.open(archivo)
+
+            buff = BytesIO()
+            buff.name = archivo
+            #Genera el archivo el el servidor
+
+            # 2. Abrir el archivo PDF y leerlo
+
+            print("voy a leer")
+            with open(archivo, 'rb') as f:
+                pdf_data = f.read()
+                # 3. Escribir los datos en el buffer
+                buff.write(pdf_data)
+
+
+
+            buff.seek(0)
+
+            print("voy a responder")
+
+            return FileResponse(
+                buff,
+                as_attachment=False,  # Cambiar a False para verlo en navegador
+                filename=archivo,
+                content_type='application/pdf'
+            )
+
+
+        except FileNotFoundError:
+            print(f"Error: Archivo no encontrado en {archivo}")
+        except Exception as e:
+            print(f"Error al abrir el archivo: {e}")
+
+        return JsonResponse({'success': True, 'Mensajes': 'Orden Impresa!'})
+
+
+
 
 
 

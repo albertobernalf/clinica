@@ -92,11 +92,11 @@ function arrancaApoyoTerapeutico(valorTabla,valorData)
       return 'my-row-class';
     },
             columnDefs: [
-            { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
-		{   targets: [5,6,7] // índice de la columna que quieres evitar que haga wrap
-
-		    },
+{ className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+        		{
+            "targets": [0,1,2,3,4,5,6,7,8], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 		{
                     "targets": 9
                }
@@ -131,7 +131,7 @@ function arrancaApoyoTerapeutico(valorTabla,valorData)
 	  "render": function ( data, type, row ) {
                         var btn = '';
 
-                         btn = btn + " <input type='radio'  style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' class='form-check-input editPostApoyoTerapeutico' data-pk='" + row.pk + "'>" + "</input>";
+                         btn = btn + " <input type='radio'  style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;' class='form-check-input editPostApoyoTerapeutico' data-pk='" + row.pk + "'>" + "</input>";
 
                        return btn;
                     }
@@ -203,10 +203,12 @@ function arrancaApoyoTerapeutico(valorTabla,valorData)
     },
             columnDefs: [
             { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
-		{   targets: [5,6] // índice de la columna que quieres evitar que haga wrap
+    { className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7] },
+        		{
+            "targets": [0,1,2,3,4,5,6,7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 
-		    },
 		{
                     "targets": 8
                }
@@ -304,10 +306,12 @@ function arrancaApoyoTerapeutico(valorTabla,valorData)
     },
             columnDefs: [
             { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
-		{   targets: [5,6] // índice de la columna que quieres evitar que haga wrap
+{ className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11] },
+        		{
+            "targets": [0,1,2,3,4,5,6,7,8,9,10,11], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 
-		    },
 		{
                     "targets": 12
                }
@@ -342,7 +346,7 @@ function arrancaApoyoTerapeutico(valorTabla,valorData)
 	  "render": function ( data, type, row ) {
                         var btn = '';
 
-	            btn = btn + " <input type='radio'  class='form-check-input editPostTerapeuticoConsulta' data-pk='" + row.pk + "'>" + "</input>";
+	            btn = btn + " <input type='radio' style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;' class='form-check-input editPostTerapeuticoConsulta' data-pk='" + row.pk + "'>" + "</input>";
 
                        return btn;
                     }
@@ -409,10 +413,12 @@ dom: "<'row mb-0'<'col-sm-6'B><'col-sm-3'><'col-sm-3 'f>>" + // B = Botones a la
     },
             columnDefs: [
             { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
-		{   targets: [5,6] // índice de la columna que quieres evitar que haga wrap
+    { className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7] },
+        		{
+            "targets": [0,1,2,3,4,5,6,7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 
-		    },
 		{
                     "targets": 8
                }
@@ -512,11 +518,13 @@ dom: "<'row mb-0'<'col-sm-6'B><'col-sm-3'><'col-sm-3 'f>>" + // B = Botones a la
       return 'my-row-class';
     },
             columnDefs: [
-            { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
-		{   targets: [5,6,7] // índice de la columna que quieres evitar que haga wrap
 
-		    },
+{ className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7, 8,9]},
+        		{
+            "targets": [0,1,2,3,4,5,6,7,8,9], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
 		{
                     "targets": 10
                }
@@ -551,7 +559,7 @@ dom: "<'row mb-0'<'col-sm-6'B><'col-sm-3'><'col-sm-3 'f>>" + // B = Botones a la
 	  "render": function ( data, type, row ) {
                         var btn = '';
 
-                         btn = btn + " <input type='radio'  class='form-check-input editPostOrdenadosApoyoTerapeutico' data-pk='" + row.pk + "'>" + "</input>";
+                         btn = btn + " <input type='radio' style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;'  class='form-check-input editPostOrdenadosApoyoTerapeutico' data-pk='" + row.pk + "'>" + "</input>";
 
                        return btn;
                     }
@@ -625,10 +633,12 @@ dom: "<'row mb-0'<'col-sm-6'B><'col-sm-3'><'col-sm-3 'f>>" + // B = Botones a la
     },
             columnDefs: [
             { width: '1%', targets: [0,1] },
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
-		{   targets: [5,6,7] // índice de la columna que quieres evitar que haga wrap
+    { className: 'centered', targets: [0, 1, 2, 3, 4, 5, 6, 7, 8,9] },
+        		{
+            "targets": [0,1,2,3,4,5,6,7,8,9], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
 
-		    },
 		{
                     "targets": 10
                }
@@ -663,7 +673,7 @@ dom: "<'row mb-0'<'col-sm-6'B><'col-sm-3'><'col-sm-3 'f>>" + // B = Botones a la
 	  "render": function ( data, type, row ) {
                         var btn = '';
 
-                         btn = btn + " <input type='radio'  class='form-check-input editPostNoOrdenadosTerapeuticoConsulta' data-pk='" + row.pk + "'>" + "</input>";
+                         btn = btn + " <input type='radio' style='width:10px;height:10px;accent-color: purple;border-color: purple;background-color: gray;'  class='form-check-input editPostNoOrdenadosTerapeuticoConsulta' data-pk='" + row.pk + "'>" + "</input>";
 
                        return btn;
                     }

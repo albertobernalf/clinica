@@ -25,10 +25,12 @@ from datetime import  timedelta, timezone
 from django.utils import timezone
 from decimal import Decimal
 from admisiones.models import Ingresos
+from facturacion.viewsReportes import ImprimirFactura
 from facturacion.models import ConveniosPacienteIngresos, Liquidacion, LiquidacionDetalle, Facturacion, FacturacionDetalle, Refacturacion, Suministros, Conceptos, ConsecutivosDian
 from cartera.models import TiposPagos, FormasPagos, Pagos, PagosFacturas
 from triage.models import Triage
 from clinico.models import Servicios, Examenes
+from basicas.models import Parametros
 import pickle
 from django.db.models import Q
 from django.db import transaction, IntegrityError
@@ -667,9 +669,9 @@ def load_dataLiquidacionDetalle(request, data):
                  #"fechaCrea": fechaCrea,
                  "observaciones": observaciones,
                  "estadoRegistro": estadoRegistro, "examen_id": examen_id,
-                 "cums_id": cums_id, "nombreExamen": nombreExamen,
+                 "cums_id": cums_id, "nombreExamen": str(nombreExamen).capitalize(),
                  "liquidacion_id": liquidacion_id, "tipoHonorario_id": tipoHonorario_id,
-                 "tipoRegistro": tipoRegistro, "estadoReg":estadoReg,'anulado':anulado}})
+                 "tipoRegistro": str(tipoRegistro).capitalize(), "estadoReg":estadoReg,'anulado':anulado}})
 
     miConexionx.close()
     print("Envio esto : " , liquidacionDetalle)
@@ -1717,9 +1719,7 @@ def FacturarCuenta(request):
                 comando4 = 'UPDATE facturacion_refacturacion SET "facturaNueva" = ' + "'" + str(facturacionId) + "'" + ' WHERE documento_id = ' + "'" + str(triageId.documento_id) + "' and " + '"tipoDoc_id" = ' + "'" + str(triageId.tipoDoc_id) + "' and " + '"consecAdmision" = ' + "'" + str(triageId.consec) + "' AND "  + ' "facturaAnulada"  = ' + "'"  + str(facturaAnulada) + "'"
                 cur3.execute(comando4)
 
-
         #miConexion3.commit()
-
 
 	# Aqui creo el registro en cartera
 
@@ -1736,7 +1736,6 @@ def FacturarCuenta(request):
              print(comando11)
              cur3.execute(comando11)
 
-
         ## A partir de aqui seria la rutina de crear la factura de copago si la factura tiene copago. Solo es el INSERT a las dos tablas ??
      
 
@@ -1744,9 +1743,28 @@ def FacturarCuenta(request):
 
         ## Crear Directorio Factura_xxx CON PREFIJO para almacenar los objetos e la facturacion electronica de la factura
 
+        ## Leo ruta Parametrizacion Impresion facturas
+
+        try:
+             
+             rutaFacturas = Parametros.objects.get(nombre='Ruta Facturas')
+
+
+             print(f"Ruta Facturas '{rutaFacturas.parametro1}' para almacenar las Facturas.")
+
+        except OSError as e:
+
+             print(f"Error al leer la Ruta de la Factura: {e}")
+
+        finally:
+	        print ("ok")       
+
+
         caracter_especial = "\\"
 
-        nombre_carpeta = "C:\\EntornosPython\\pos7Particionado\\vulner\\JSONCLINICA\Facturas\\"+  str(numeroFacturaPrefijo)
+        #nombre_carpeta = "C:\\EntornosPython\\pos7Particionado\\vulner\\JSONCLINICA\Facturas\\"+  str(numeroFacturaPrefijo)
+        nombre_carpeta = rutaFacturas.parametro1 +  str(numeroFacturaPrefijo)
+
         print("nombre_carpeta = ", nombre_carpeta)
         #nombre_carpeta_linux = "mi_nueva_carpeta_linux"
 
@@ -2715,8 +2733,6 @@ def FacturarCuenta(request):
         nombre_archivoXml_Firmado = nombre_carpeta + caracter_especial + str(numeroFacturaPrefijo) + '_Firmado.xml'
         print("nombre_archivoXml_Firmado =", nombre_archivoXml_Firmado)
 
-
-
         ## Fin rutina XML FIRMADO dian y agregarlo en el UPDATE que esta a continuacion
 
 
@@ -2734,6 +2750,14 @@ def FacturarCuenta(request):
         ##OJO aqui deberia invocar ImprimirFactura para imprimirla en pdf
 
         # Ver como hacer estop
+
+        ## Aqui vendria la Rutina para la impresion de la Factura 
+
+        impresion = ImprimirFactura(ingresoId)
+
+
+
+        ## FIN IMPRESION FACTURA
 
         return JsonResponse({'success': True, 'Mensajes': 'Factura Elaborada  No !' , 'Factura' : facturacionId})
 
@@ -3759,9 +3783,9 @@ def load_dataFacturacionDetalle(request, data):
                  #"fechaCrea": fechaCrea,
                  "observaciones": observaciones,
                  "estadoRegistro": estadoRegistro, "examen_id": examen_id,
-                 "cums_id": cums_id, "nombreExamen": nombreExamen,
+                 "cums_id": cums_id, "nombreExamen": str(nombreExamen).capitalize(),
                  "liquidacion_id": liquidacion_id, "tipoHonorario_id": tipoHonorario_id,
-                 "tipoRegistro": tipoRegistro, "estadoReg":estadoReg}})
+                 "tipoRegistro": str(tipoRegistro).capitalize(), "estadoReg":estadoReg}})
 
     miConexionx.close()
     print(facturacionDetalle)

@@ -150,6 +150,11 @@
 		<span class="texto-span" id="servicioT" name="servicioT"></span>
 		observa:
 		<span class="texto-span" id="observacionesT" name="observacionesT"></span>
+			</div>
+			<br>
+			<br>
+
+		<div class="centraParra">
 
 		<label for="conveniosPaciente">Seleccione desde cual convenio :</label>
 
@@ -183,8 +188,10 @@
 			<thead>
 				<tr>
 					<th>Accion1</th>
-					<th>Action</th>
-					<th>Dyan</th>
+					<th>Action
+				<img src="{% static 'img/icons8-impresora-50.png' %}" title="Imprimir Factura" width="15" height="15">
+					</th>
+					<th>DIAN</th>
 					<th>Factura</th>
 					<th>Fecha</th>
 					<th>TipoDoc</th>
@@ -277,7 +284,7 @@
 
 	<article id="Anulacion">
 
-		<div class="anulacion">
+		<div class="centraParra">
 
 			<label for="Afactura">Factura:</label>
 			<input type="text" id="Afactura" name="Afactura" value="0" readonly>
@@ -286,7 +293,7 @@
 
 		</div>
 		
-		<div class="anulacion">
+		<div class="centraParra">
 
 			<label for="AtipoDoc_id">TipoDocumento:</label>
 
@@ -317,15 +324,12 @@
 			<label for="Aanulado">Estado Factura:</label>
 
 			<input type="text" id="Aanulado" name="Aanulado" readonly>
+			<label for="BtnAnularFactura"></label>
+			<input type="button" id="BtnAnularFactura" name="BtnAnularFactura" value="Anular Factura" onclick="AnularFactura()">
+			
 		</div>
 		<br>
 
-		<div class="centraParra">
-		
-			<label for="BtnAnularFactura"></label>
-			<input type="button" id="BtnAnularFactura" name="BtnAnularFactura" value="Anular Factura" onclick="AnularFactura()">
-
-		</div>
 	</article>
 
 	<article id="LiquidacionDetalle">
@@ -415,23 +419,18 @@
 
 			<label for="cantidad">Cantidad:</label>
 
-			<input type="text" id="cantidad" name="cantidad" value="0" size="12px">
+			<input type="text" id="cantidad" name="cantidad" value="0" size="5">
 
 			vUnit:
 
-			<input type="text" id="valorUnitario" name="valorUnitario" value="0">
+			<input type="text" id="valorUnitario" name="valorUnitario" value="0" size="10">
 
 			Observa:
 
-			<input type="text" id="lobservaciones" name="lobservaciones" value="">
+			<input type="text" id="lobservaciones" name="lobservaciones" value="" size="20">
 
 			<input type="button" id="BtnAdicionarLiquidacion" name="BtnAdicionarLiquidacion" value="Adicionar"
 				onclick="AdicionarLiquidacion()">
-
-
-			<label for="BtnRefrescarLiquidacionDetalle"> </label>
-			<input type="button" id="BtnRefrescarLiquidacionDetalle" name="BtnRefrescarLiquidacionDetalle" value="Refrescar"
-				onclick="RefrescarLiquidacionDetalle()">
 
 			<!-- <span>  -->
 				Facturar:
@@ -447,6 +446,7 @@
 			<thead>
 				<tr>
 					<th>Editar</th>
+
 					<th>Cons</th>
 					<th>Fecha</th>
 					<th>NombreExamen</th>
@@ -467,10 +467,18 @@
 
 
 		<div class="centraParra">
+
+		Proc:
+
+		<input type="text" id="totalProcedimientos" name="Procedimientos" size=5 value="0" readonly>
+
+		Sum:
+
+		<input type="text" id="totalSuministros" name="Suministros" size=5 value="0" readonly>
+
 		Copago:
 
 		<input type="text" id="totalCopagos" name="totalCopagos" size=5 value="0" readonly>
-
 
 		Moderadora:
 
@@ -488,20 +496,11 @@
 
 		<input type="text" id="totalRecibido" name="totalRecibido" size=5 value="0" readonly>
 
-		Proc:
-
-		<input type="text" id="totalProcedimientos" name="Procedimientos" size=5 value="0" readonly>
-
-
-		Sum:
-
-		<input type="text" id="totalSuministros" name="Suministros" size=5 value="0" readonly>
-
-		Liquida:
+		Liquidacion:
 
 		<input type="text" id="totalLiquidacion" name="totalLiquidacion" size=5 value="0" readonly>
 
-		Pagar:
+		A Pagar:
 
 		<input type="text" id="valorApagar" name="valorApagar" size=5 value="0" readonly>
 
@@ -916,7 +915,7 @@
 
 		<article id="GeneracionJsonXml">
 
-		<form id="postFormGenerarJson" name="postFormGenerarJson" class="form-horizontal" novalidate>
+		<form id="postFormGenerarJson" name="postFormGenerarJson"  novalidate>
 
 				<div class="centraParra">
 				
@@ -927,42 +926,36 @@
 					Factura:
 					<span class="texto-span" id="facturaJson" name="facturaJson"></span>
 
-					Doc:
+					TipoDoc:
 					<span class="texto-span" id="tipoDocJson" name="tipoDocJson"></span>
 
 
 					<span class="texto-span" id="pdocumentoJson" name="pdocumentoJson"></span>
 
 
-					Nombre:
+					Nombre Paciente:
 					<span class="texto-span" id="pacienteJson" name="pacienteJson" size="60"></span>
 
-					Consec:
+					Consecutivo Ingreso:
 					<span class="texto-span" id="consecAdmisionJson" name="consecAdmisionJson"></span>
 
 					<button type="button" class="btn btn-primary" id="GuardarRespuestaXml" name="GuardarRespuestaXml" onclick="GuardarRespuestaXml2()">Guardar Respuesta Xml </button>
-
 				</div>
 				<br>
-				<div class="centraParra">
-					<span class="texto-span-area">JSON:</span>
-					<span class="texto-span-area">XML:</span>
-					<span class="texto-span-area">Rta XML:</span>
+				<div class="flexboxJson">
+					<div class="flex-itemJson">
+						JSON:
+						<textarea id="textoJson" name="textoJson" cols="50" rows="160"></textarea>
+					</div>
+					<div class="flex-itemJson">
+						XML:
+						<textarea id="textoXml" name="textoXml" cols="50" rows="160"></textarea>
+					</div>
+					<div class="flex-itemJson">
+						RESPUESTA JSON:
+						<textarea id="respuestaXml" name="respuestaXml" cols="50" rows="160"></textarea>
+					</div>
 				</div>
-				<br>
-			<div class="centraParra">
-
-				<textarea id="textoJson" name="textoJson" cols="50" rows="160"></textarea>
-
-
-				<textarea id="textoXml" name="textoXml" cols="50" rows="160"></textarea>
-
-
-				<textarea id="respuestaXml" name="respuestaXml" cols="50" rows="160"></textarea>
-
-
-			</div>
-
 		</form>
 
 	</article>
@@ -993,46 +986,54 @@
 		<!-- <div id="flex-container-totalesFactura">  -->
 		<!-- <div> -->
 
-		Copagos:
-
-		<input type="text" id="RtotalCopagos" name="RtotalCopagos" size=7 value="0" placeholder="Copagos" readonly>
-
-		Moderadora:
-
-		<input type="text" id="RtotalCuotaModeradora" name="RtotalCuotaModeradora" size=7 value="0"
-			placeholder="CuotaModeradora" readonly>
+		<div class="centraParra">
 
 		Proc:
 
-		<input type="text" id="RtotalProcedimientos" name="RProcedimientos" size=7 value="0" placeholder="Proc"
+		<input type="text" id="RtotalProcedimientos" name="RProcedimientos" size=5 value="0" placeholder="Proc"
 			readonly>
 
-		Suministros:
+		Sum:
 
-		<input type="text" id="RtotalSuministros" name="RtotalSuministros" size=7 value="0" placeholder="Sum" readonly>
+		<input type="text" id="RtotalSuministros" name="RtotalSuministros" size=5 value="0" placeholder="Sum" readonly>
 
-		TotalFac:
 
-		<input type="text" id="RtotalFactura" name="RtotalFactura" size=7 value="0" placeholder="Total" readonly>
-		Apagar:
+		Copagos:
 
-		<input type="text" id="RvalorApagar" name="RvalorApagar" size=7 value="0" placeholder="Pagar" readonly>
+		<input type="text" id="RtotalCopagos" name="RtotalCopagos" size=5 value="0" placeholder="Copagos" readonly>
+
+		Moderadora:
+
+		<input type="text" id="RtotalCuotaModeradora" name="RtotalCuotaModeradora" size=5 value="0"
+			placeholder="CuotaModeradora" readonly>
 
 		Anticipos:
 
-		<input type="text" id="RtotalAnticipos" name="RtotalAnticipos" size=7 value="0" placeholder="Anticipos"
-			readonly>
+		<input type="text" id="RtotalAnticipos" name="RtotalAnticipos" size=5 value="0" placeholder="Anticipos" readonly>
 
 		Abonos:
-		<input type="text" id="RtotalAbonos" name="RtotalAbonos" size=7 value="0" placeholder="Abonos" readonly>
+		<input type="text" id="RtotalAbonos" name="RtotalAbonos" size=5 value="0" placeholder="Abonos" readonly>
 
 		Recibido:
-		<input type="text" id="RtotalRecibido" name="RtotalRecibido" size=7 value="0" placeholder="Recibido" readonly>
+		<input type="text" id="RtotalRecibido" name="RtotalRecibido" size=5 value="0" placeholder="Recibido" readonly>
 
-		valor a Pagar en Letras:
+		TotalFac:
+
+		<input type="text" id="RtotalFactura" name="RtotalFactura" size=5 value="0" placeholder="Total" readonly>
+		Apagar:
+
+		<input type="text" id="RvalorApagar" name="RvalorApagar" size=5 value="0" placeholder="Pagar" readonly>
+
+
+		</div>
+
+		<div class="centraParra">
+		Valor en Letras:
 
 		<input type="text" id="RvalorAPagarLetras" name="RvalorAPagarLetras" size=120 value=""
 			placeholder="En Letras..." readonly>
+
+		</div>
 
 	</article>
 

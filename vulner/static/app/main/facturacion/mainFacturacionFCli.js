@@ -249,7 +249,6 @@ autoWidth: false,
             "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12], // Índice de la columna (empieza en 0)
             "className": "dt-center"
         },
-		 
 		{      "targets": 12
                }
             ],
@@ -365,7 +364,12 @@ autoWidth: false,
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+				  {
+            "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7,8,9,10,11,12,13] },
+
 		{     
                     "targets": 15
                }
@@ -398,7 +402,7 @@ autoWidth: false,
 		{
 			"render": function ( data, type, row ) {
                         var btn = '';
-                          btn = btn + " <input type='radio' name='miFacturacion' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;' class='form-check-input editPostFacturacion' data-pk='"  + row.pk + "'>" + "</input>";                       return btn;
+                          btn = btn + " <input type='radio' name='miFacturacion' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: gray;' class='form-check-input editPostFacturacion' data-pk='"  + row.pk + "'>" + "</input>";                       return btn;
                         return btn;
 			}
 		},
@@ -407,7 +411,7 @@ autoWidth: false,
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='ImprimirFactura btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;'  data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  btn = btn + " <button class='ImprimirFactura btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: gray;'  data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}
@@ -417,7 +421,7 @@ autoWidth: false,
 		"render": function ( data, type, row ) {
                         var btn = '';
 
-	  btn = btn + " <button class='envioDian btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: purple;'  data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
+	  btn = btn + " <button class='envioDian btn-primary ' style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: gray;'  data-pk='" + row.pk + "'>" + '<i class=""fa-duotone fa-solid fa-print""></i>' + "</button>";
 
                        return btn;
 		}
@@ -496,11 +500,15 @@ autoWidth: false,
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5] },
+								  {
+            "targets": [0,1,2,3,4,5,6,7], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7] },
 		{     "render": function ( data, type, row ) {
                         var btn = '';
-			  btn = btn + " <button class='btn btn-primary createAplicarAbono' data-pk='" + row.pk + "'>" + "</button>";
-			  btn = btn + " <button class='btn btn-danger deletePostAbonosFacturacion' data-action='post/" + row.pk + "/delete' data-pk='" + row.pk + "'>" + '<i class="fa fa-trash"></i>' + "</button>";
+			  btn = btn + " <button  class='btn btn-danger deletePostAbonosFacturacion' data-action='post/" + row.pk + "/delete' data-pk='" + row.pk + "'>" + '<i class="fa fa-trash"></i>' + "</button>";
 			    return btn;
                     },
                     "targets": 8
@@ -531,6 +539,13 @@ autoWidth: false,
                  dataSrc: ""
             },
             columns: [
+		{     "render": function ( data, type, row ) {
+                        var btn = '';
+			  btn = btn + " <button style='width:15px;height:15px;accent-color: purple;border-color: purple;background-color: gray;' class='btn btn-primary createAplicarAbono' data-pk='" + row.pk + "'>" + "</button>";
+			    return btn;
+                    }
+				},
+
        { data: "fields.tipoPagoNombre"},
 		{ data: "fields.formaPagoNombre"},
                 { data: "fields.valor"},
@@ -598,7 +613,13 @@ autoWidth: false,
 	    scrollCollapse: true,
             paging:false,
             columnDefs: [
-		  { width: '15%', targets: 0 },
+								  {
+            "targets": [0,1,2,3,4,5,6,7,8], // Índice de la columna (empieza en 0)
+            "className": "dt-center"
+        },
+
+		{ className: 'centered', targets: [0, 1, 2, 3, 4, 5,6,7,8] },
+
 		{     "render": function ( data, type, row ) {
                         var btn = '';
                        return btn;

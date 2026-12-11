@@ -1338,6 +1338,40 @@ formHistoriaClinica.addEventListener('submit', e=>{
 	}
 
         e.preventDefault()
+
+// RUTINA SPINNER
+
+      // const boton = document.getElementById('miBoton');
+      const boton = document.getElementById('btnCrearFolio');
+      const texto = document.getElementById('textoBoton');
+
+      // 1. Activar estado de carga
+      boton.disabled = true; // Evita múltiples clics
+      boton.classList.add('cargando'); // Muestra el spinner
+      texto.textContent = 'Procesando';
+      texto.classList.add('puntos'); // Activa los puntos animados
+
+      // 2. Simular un proceso de 3 segundos (ej. petición a un servidor)
+      setTimeout(() => {
+        // 3. Restaurar el botón a su estado original
+        boton.disabled = false;
+        boton.classList.remove('cargando');
+        texto.classList.remove('puntos');
+        texto.textContent = '¡Completado!';
+        boton.style.backgroundColor = '#28a745'; // Cambia a verde
+
+        // Volver al texto inicial después de 2 segundos
+        setTimeout(() => {
+          texto.textContent = 'Enviando datos';
+          boton.style.backgroundColor = '#007bff';
+        }, 1000);
+
+      }, 12000);
+
+// FIN RUTINA SPINNER
+
+
+
         // Ah peros si se puede solo hay que recorrer y yap
 
         // NOTASENFERMERIA
